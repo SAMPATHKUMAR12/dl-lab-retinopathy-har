@@ -14,11 +14,11 @@ Trainer.ckpt_interval = 1e4
 
 # Input pipeline
 load.name = 'idrid'
-load.train_dir =  '/home/data/IDRID_dataset/images/train'
-load.test_dir = '/home/data/IDRID_dataset/images/test'
+load.train_dir = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\idrid\IDRID_dataset\images\train'
+load.test_dir = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\idrid\IDRID_dataset\images\test'
 
-load.train_csv_path = '/home/data/IDRID_dataset/labels/train.csv'
-load.test_csv_path = '/home/data/IDRID_dataset/labels/test.csv'
+load.train_csv_path = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\idrid\IDRID_dataset\labels\train.csv'
+load.test_csv_path = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\idrid\IDRID_dataset\labels\test.csv'
 load.batch_size=32
 
 preprocess.image_resolution = (256, 256)

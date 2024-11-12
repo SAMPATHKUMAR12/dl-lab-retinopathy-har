@@ -78,13 +78,40 @@ def load(
             return dataset
 
         # Create datasets
+        # Create the dataset
         ds_train = create_dataset(train_dir, train_label_dict)
-        # Shuffle and split into train/validation
+
+        # Materialize the dataset into a list of elements (images, labels)
+        train_data = list(ds_train)  # Materializing the dataset to a list
+
+        # Check dataset size before split
+        print("Dataset size (before split):", len(train_data))
+
+        # Define validation split size
         validation_split = 0.2
-        validation_size = int(len(train_label_dict) * validation_split)
-        train_size = len(train_label_dict) - validation_size
-        ds_val = ds_train.take(validation_size)
-        ds_train = ds_train.skip(validation_size)
+        validation_size = int(len(train_data) * validation_split)
+        train_size = len(train_data) - validation_size
+
+        # Split the dataset into train and validation
+        ds_val = train_data[:validation_size]  # First 'validation_size' elements
+        ds_train = train_data[validation_size:]  # Remaining elements for training
+
+        # Check the size of each split
+        print("Validation Dataset size (after split):", len(ds_val))
+        print("Train Dataset size (after split):", len(ds_train))
+
+        # Convert back to tf.data.Dataset if necessary
+        ds_val = tf.data.Dataset.from_tensor_slices(ds_val)
+        ds_val = ds_val.map(
+            lambda image, label: (
+                tf.cast(image, tf.float32),
+                tf.cast(label, tf.float32),
+            )
+        )
+
+        ds_train = tf.data.Dataset.from_tensor_slices(ds_train)
+
+        # Create test dataset
         ds_test = create_dataset(test_dir, test_label_dict)
 
         # Dataset information
@@ -100,9 +127,10 @@ def load(
         print(f"Validation set size: {ds_info['validation_size']}")
         print(f"Test set size: {ds_info['test_size']}")
         print(f"Number of classes: {ds_info['num_classes']}")
+        print(len(ds_test))  # Number of batches
 
         # Verify by displaying a batch of images and labels from the validation dataset
-        for images, labels in ds_val.take(1):
+        for images, labels in ds_train.take(1):
             print("Validation batch of images shape:", images.shape)
             print("Validation batch of labels shape:", labels.shape)
 
