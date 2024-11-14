@@ -7,165 +7,81 @@ from input_pipeline.preprocessing import preprocess, augment
 import os
 import matplotlib.pyplot as plt
 
-
 @gin.configurable
-def load(
-    name,
-    train_dir,
-    test_dir,
-    train_csv_path,
-    test_csv_path,
-    batch_size,
-):
+def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_path, batch_size):
     if name == "idrid":
         logging.info(f"Preparing dataset {name}...")
+        
+        # Loading label.csv files 
+        train_labels_df = pd.read_csv(train_labels_path)
+        test_labels_df = pd.read_csv(test_labels_path)
 
-        # Load CSV files containing labels
-        train_labels_df = pd.read_csv(train_csv_path)
-        test_labels_df = pd.read_csv(test_csv_path)
+        # (image_id: label)
+        train_labels = dict(zip(train_labels_df['Image name'], train_labels_df['Retinopathy grade']))
+        test_labels = dict(zip(test_labels_df['Image name'], test_labels_df['Retinopathy grade']))
 
-        # Creat label dictionaries
-        train_label_dict = {
-            f"{filename}.jpg": label
-            for filename, label in zip(
-                train_labels_df["Image name"], train_labels_df["Retinopathy grade"]
-            )
-        }
-        test_label_dict = {
-            f"{filename}.jpg": label
-            for filename, label in zip(
-                test_labels_df["Image name"], test_labels_df["Retinopathy grade"]
-            )
-        }
+        # Preprocessing function for images
+        def preprocess_image(image_path, label):
+            image = tf.io.read_file(image_path)
+            image = tf.image.decode_jpeg(image, channels=3)
+            image = preprocess(image)
+            return image, label
 
-        # Create label lookup table
-        label_lookup = tf.lookup.StaticHashTable(
-            tf.lookup.KeyValueTensorInitializer(
-                keys=tf.constant(list(train_label_dict.keys()), dtype=tf.string),
-                values=tf.constant(list(train_label_dict.values()), dtype=tf.int32),
-                key_dtype=tf.string,
-                value_dtype=tf.int32,
-            ),
-            default_value=-1,
-        )
+        # create dataset function
+        def create_dataset(image_dir, labels, augment_fn=None):
+            image_paths = [os.path.join(image_dir, f"{image_id}.jpg") for image_id in labels.keys()]
+            image_labels = [labels[image_id] for image_id in labels.keys()]
 
-        def load_image_and_label(img_path):
-            img = tf.io.read_file(img_path)
-            img = tf.image.decode_jpeg(img, channels=3)
-            img = preprocess(img)
-            filename = tf.strings.split(img_path, os.sep)[-1]
-            label = label_lookup.lookup(filename)
-            return img, label
+            dataset = tf.data.Dataset.from_tensor_slices((image_paths, image_labels))
+            dataset = dataset.map(lambda x, y: preprocess_image(x, y), num_parallel_calls=tf.data.AUTOTUNE)
+            
+            # augmentation only for training dataset
+            if augment_fn:
+                dataset = dataset.map(augment_fn, num_parallel_calls=tf.data.AUTOTUNE)
 
-        def create_dataset(images_dir, label_dict):
-            image_paths = [
-                os.path.join(images_dir, fname)
-                for fname in os.listdir(images_dir)
-                if fname in label_dict
-            ]
-            image_paths = tf.convert_to_tensor(image_paths, dtype=tf.string)
-            # Create TensorFlow dataset
-            dataset = tf.data.Dataset.from_tensor_slices(image_paths)
-            # Apply image preprocessing
-            dataset = dataset.map(
-                load_image_and_label, num_parallel_calls=tf.data.AUTOTUNE
-            )
-            dataset = (
-                dataset.shuffle(buffer_size=10000)
-                .batch(batch_size)
-                .prefetch(buffer_size=tf.data.AUTOTUNE)
-            )
+            
             return dataset
 
-        # Create datasets
-        # Create the dataset
-        ds_train = create_dataset(train_dir, train_label_dict)
+        # Create training, validation sets and testing datasets
+        train_dataset = create_dataset(train_image_dir, train_labels, augment_fn=augment)
 
-        # Materialize the dataset into a list of elements (images, labels)
-        train_data = list(ds_train)  # Materializing the dataset to a list
+        train_ratio = 0.8 
+        total_size = tf.data.experimental.cardinality(train_dataset).numpy()
+        train_size = int(train_ratio * total_size)
 
-        # Check dataset size before split
-        print("Dataset size (before split):", len(train_data))
+        ds_train = train_dataset.take(train_size)
+        ds_val = train_dataset.skip(train_size)
 
-        # Define validation split size
-        validation_split = 0.2
-        validation_size = int(len(train_data) * validation_split)
-        train_size = len(train_data) - validation_size
+        ds_train = ds_train.shuffle(buffer_size=1000).batch(batch_size).prefetch(tf.data.AUTOTUNE)
+        ds_val = ds_val.batch(batch_size).prefetch(tf.data.AUTOTUNE)
 
-        # Split the dataset into train and validation
-        ds_val = train_data[:validation_size]  # First 'validation_size' elements
-        ds_train = train_data[validation_size:]  # Remaining elements for training
+        test_dataset = create_dataset(test_image_dir, test_labels)
+        ds_test = test_dataset.batch(batch_size).prefetch(tf.data.AUTOTUNE)
 
-        # Check the size of each split
-        print("Validation Dataset size (after split):", len(ds_val))
-        print("Train Dataset size (after split):", len(ds_train))
+        print("Training dataset size:", tf.data.experimental.cardinality(ds_train).numpy())
+        print("Validation dataset size:", tf.data.experimental.cardinality(ds_val).numpy())
+        print("Test dataset size:", tf.data.experimental.cardinality(ds_test).numpy())
 
-        # Convert back to tf.data.Dataset if necessary
-        ds_val = tf.data.Dataset.from_tensor_slices(ds_val)
-        ds_val = ds_val.map(
-            lambda image, label: (
-                tf.cast(image, tf.float32),
-                tf.cast(label, tf.float32),
-            )
-        )
+        for images, labels in ds_train.take(1):
+            print("Image batch shape:", images.shape)
+            print("Label batch shape:", labels.shape)
 
-        ds_train = tf.data.Dataset.from_tensor_slices(ds_train)
+        for images, labels in ds_train.take(1):
+            image_shape = images.shape[1:]  #(256, 256, 3)
+            print(f"single image shape: {image_shape}")
 
-        # Create test dataset
-        ds_test = create_dataset(test_dir, test_label_dict)
+        # Get classes from labels
+        class_names = sorted(set(train_labels.values()))
 
-        # Dataset information
+        # ds_info
         ds_info = {
-            "train_size": train_size,
-            "validation_size": validation_size,
-            "test_size": len(test_label_dict),
-            "num_classes": len(set(train_label_dict.values())),
+            'image_shape': image_shape, 
+            'num_classes': len(class_names),
+            'class_names': class_names, 
+            'label_key': 'Retinopathy grade'
         }
 
-        # Print dataset information
-        print(f"Training set size: {ds_info['train_size']}")
-        print(f"Validation set size: {ds_info['validation_size']}")
-        print(f"Test set size: {ds_info['test_size']}")
-        print(f"Number of classes: {ds_info['num_classes']}")
-        print(len(ds_test))  # Number of batches
-
-        # Verify by displaying a batch of images and labels from the validation dataset
-        for images, labels in ds_train.take(1):
-            print("Validation batch of images shape:", images.shape)
-            print("Validation batch of labels shape:", labels.shape)
-
-        return prepare(ds_train, ds_val, ds_test, ds_info)
+        return ds_train, ds_val, ds_test, ds_info
 
     else:
         raise ValueError
-
-
-@gin.configurable
-def prepare(ds_train, ds_val, ds_test, ds_info, batch_size, caching):
-    # Prepare training dataset
-    ds_train = ds_train.map(
-        preprocess, num_parallel_calls=tf.data.experimental.AUTOTUNE
-    )
-    if caching:
-        ds_train = ds_train.cache()
-    ds_train = ds_train.map(augment, num_parallel_calls=tf.data.experimental.AUTOTUNE)
-    ds_train = ds_train.shuffle(buffer_size=10000)
-    ds_train = ds_train.batch(batch_size)
-    ds_train = ds_train.repeat(-1)
-    ds_train = ds_train.prefetch(tf.data.experimental.AUTOTUNE)
-
-    # Prepare validation dataset
-    ds_val = ds_val.map(preprocess, num_parallel_calls=tf.data.experimental.AUTOTUNE)
-    ds_val = ds_val.batch(batch_size)
-    if caching:
-        ds_val = ds_val.cache()
-    ds_val = ds_val.prefetch(tf.data.experimental.AUTOTUNE)
-
-    # Prepare test dataset
-    ds_test = ds_test.map(preprocess, num_parallel_calls=tf.data.experimental.AUTOTUNE)
-    ds_test = ds_test.batch(batch_size)
-    if caching:
-        ds_test = ds_test.cache()
-    ds_test = ds_test.prefetch(tf.data.experimental.AUTOTUNE)
-
-    return ds_train, ds_val, ds_test, ds_info
