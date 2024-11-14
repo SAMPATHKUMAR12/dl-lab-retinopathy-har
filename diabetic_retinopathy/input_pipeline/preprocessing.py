@@ -3,27 +3,35 @@ import tensorflow as tf
 
 
 @gin.configurable
-def preprocess(image, image_resolution):
-    """Dataset preprocessing: Normalizing and resizing"""
-    image = tf.image.resize(image, image_resolution)
-    image = image / 255.0  # Normalize pixel values
+def preprocess(image, img_height, img_width):
+
+    image = tf.image.resize(
+        image, [img_height, img_width]
+    )  # Resize to a fixed size, e.g., 224x224
+    image = tf.cast(image, tf.float32) / 255.0  # Normalize pixel values to [0, 1]
 
     return image
 
 
-def augment(image):
-    print("Random horizontal flip")
+import tensorflow as tf
+
+
+def augment(image, label):
+    # Randomly flip the image horizontally
     image = tf.image.random_flip_left_right(image)
-    # Random vertical flip
+
+    # Randomly flip the image vertically
     image = tf.image.random_flip_up_down(image)
-    # Random brightness adjustment
+
+    # Randomly adjust brightness
     image = tf.image.random_brightness(image, max_delta=0.2)
-    # Random contrast adjustment
-    image = tf.image.random_contrast(image, lower=0.8, upper=1.2)
-    # Random rotation
+
+    # Randomly adjust contrast
+    image = tf.image.random_contrast(image, lower=0.7, upper=1.3)
+
+    # Randomly rotate the image
     image = tf.image.rot90(
         image, k=tf.random.uniform(shape=[], minval=0, maxval=4, dtype=tf.int32)
     )
-    # Optionally, you could add other transformations here such as cropping, scaling, etc.
 
-    return image
+    return image, label
