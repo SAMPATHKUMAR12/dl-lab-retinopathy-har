@@ -47,7 +47,7 @@ def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_p
             "validation_num_examples": val_size,
             "test_num_examples": len(test_labels),
             "image_shape": (256,256,3),
-            "num_classes": 5
+            "num_classes": 2
         }
         print(ds_info)
         return prepare(ds_train, ds_val, ds_test, ds_info)
@@ -72,9 +72,17 @@ def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_p
 def create_tf_dataset(image_dir, labels_df):
     """
     Creates a TensorFlow dataset from image directory and labels DataFrame.
+    Converts labels: 0,1 -> 0 and 2,3,4 -> 1.
     """
     image_paths = [os.path.join(image_dir, fname + ".jpg") for fname in labels_df['Image name']]
-    labels = labels_df['Retinopathy grade'].values
+    print(image_paths)
+    
+    # Map labels: 0,1 -> 0 and 2,3,4 -> 1
+    labels = labels_df['Retinopathy grade'].apply(lambda x: 0 if x in [0, 1] else 1).values
+
+    # Check label transformation
+    print(labels_df['Retinopathy grade'])  # Original labels
+    print(labels_df['Retinopathy grade'].apply(lambda x: 0 if x in [0, 1] else 1))  # Transformed labels
 
     def load_image_and_label(path, label):
         image = tf.io.read_file(path)
@@ -143,9 +151,20 @@ def prepare(ds_train, ds_val, ds_test, ds_info, batch_size, caching):
         plt.title(f"Label: {label.numpy()}") 
         plt.show()  # Display the image
 
-        # Print the pixel values of the image (the shape and the actual pixel values)
-        print(f"Image Shape: {image.shape}")
-        print(f"Pixel values of the image:\n{image.numpy()}")
+        # Get image dimensions
+        height, width, channels = image.shape  # Assuming image is (H, W, C)
+
+        # Calculate center coordinates
+        center_h = height // 2
+        center_w = width // 2
+
+        # Print the pixel value at the center
+        print(f"Pixel value at the center ({center_h}, {center_w}): {image.numpy()[center_h, center_w]}")
+
+        # Optionally print a 3x3 grid of pixels around the center
+        grid_size = 1  # Radius around the center
+        center_region = image.numpy()[center_h-grid_size:center_h+grid_size+1, center_w-grid_size:center_w+grid_size+1]
+        print(f"3x3 pixel region around the center:\n{center_region}")
 
         print("Shape of image batch:", images.shape)  # Shape of the entire batch
         print("Shape of a single image:", image.shape)  # Shape of a single image in the batch
@@ -162,9 +181,20 @@ def prepare(ds_train, ds_val, ds_test, ds_info, batch_size, caching):
         plt.title(f"Label: {label.numpy()}") 
         plt.show()  # Display the image
 
-        # Print the pixel values of the image (the shape and the actual pixel values)
-        print(f"Image Shape: {image.shape}")
-        print(f"Pixel values of the image:\n{image.numpy()}")
+        # Get image dimensions
+        height, width, channels = image.shape  # Assuming image is (H, W, C)
+
+        # Calculate center coordinates
+        center_h = height // 2
+        center_w = width // 2
+
+        # Print the pixel value at the center
+        print(f"Pixel value at the center ({center_h}, {center_w}): {image.numpy()[center_h, center_w]}")
+
+        # Optionally print a 3x3 grid of pixels around the center
+        grid_size = 1  # Radius around the center
+        center_region = image.numpy()[center_h-grid_size:center_h+grid_size+1, center_w-grid_size:center_w+grid_size+1]
+        print(f"3x3 pixel region around the center:\n{center_region}")
 
         print("Shape of image batch:", images.shape)  # Shape of the entire batch
         print("Shape of a single image:", image.shape)  # Shape of a single image in the batch
