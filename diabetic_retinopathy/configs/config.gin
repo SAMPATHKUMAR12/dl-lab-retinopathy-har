@@ -1,17 +1,16 @@
 # Architectures
-vgg_like.base_filters = 16
-vgg_like.n_blocks = 4
-vgg_like.dense_units = 128
-vgg_like.dropout_rate = 0.5
+vgg_like.base_filters = 8
+vgg_like.n_blocks = 3
+vgg_like.dense_units = 32
+vgg_like.dropout_rate = 0.2
 
 # Layers
 vgg_block.kernel_size = (3, 3)
 
 # Training
-Trainer.total_steps = 1e5
-Trainer.log_interval = 2
-Trainer.ckpt_interval = 1e4
-
+Trainer.total_steps = 1e4
+Trainer.log_interval = 1e3
+Trainer.ckpt_interval = 1e3
 
 # Input pipeline
 load.name = 'idrid'
@@ -19,8 +18,8 @@ load.train_image_dir = r'C:\Users\Sampath\Desktop\DL lab\repo\IDRID_dataset\imag
 load.test_image_dir = r'C:\Users\Sampath\Desktop\DL lab\repo\IDRID_dataset\images\test'
 load.train_labels_path = r'C:\Users\Sampath\Desktop\DL lab\repo\IDRID_dataset\labels\train.csv'
 load.test_labels_path = r'C:\Users\Sampath\Desktop\DL lab\repo\IDRID_dataset\labels\test.csv'
-load.batch_size = 16
-
 
 preprocess.img_height = 256
 preprocess.img_width = 256
+prepare.batch_size = 32
+prepare.caching = False
