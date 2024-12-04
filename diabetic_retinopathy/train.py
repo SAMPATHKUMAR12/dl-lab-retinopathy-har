@@ -13,7 +13,7 @@ class Trainer(object):
 
         # Loss objective
         self.loss_object = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
-        self.optimizer = tf.keras.optimizers.Adam()
+        self.optimizer = tf.keras.optimizers.Adam(learning_rate=0.001)
 
         # Metrics
         self.train_loss = tf.keras.metrics.Mean(name='train_loss')
@@ -56,11 +56,13 @@ class Trainer(object):
 
     def train(self):
         for idx, (images, labels) in enumerate(self.ds_train):
+            print("i am in for ")
 
             step = idx + 1
             self.train_step(images, labels)
 
             if step % self.log_interval == 0:
+                print("in if ")
 
                 # Reset test metrics
                 self.val_loss.reset_states()

@@ -1,3 +1,9 @@
+import os
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
+
+import tensorflow as tf
+tf.config.run_functions_eagerly(True)
+
 import gin
 import logging
 from absl import app, flags
@@ -23,11 +29,19 @@ def main(argv):
     gin.parse_config_files_and_bindings(['configs/config.gin'], [])
     utils_params.save_config(run_paths['path_gin'], gin.config_str())
 
+    checkpoint = run_paths['path_ckpts_train']
+    print(f"heloooooooooooooooooooooooooo{checkpoint}")
+    # print(1/0)
+
     # setup pipeline
     ds_train, ds_val, ds_test, ds_info = datasets.load()
 
+    print(f"input shape of the neural network: {ds_info['image_shape']}")
+    print(f"Number of classes: {ds_info['num_classes']}")
     # model
     model = vgg_like(input_shape=ds_info['image_shape'], n_classes=ds_info['num_classes'])
+    
+    model.summary()
 
 
     if FLAGS.train:
