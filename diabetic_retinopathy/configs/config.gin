@@ -19,6 +19,27 @@ load.test_image_dir = r'C:\Users\Sampath\Desktop\DL lab\repo\IDRID_dataset\image
 load.train_labels_path = r'C:\Users\Sampath\Desktop\DL lab\repo\IDRID_dataset\labels\train.csv'
 load.test_labels_path = r'C:\Users\Sampath\Desktop\DL lab\repo\IDRID_dataset\labels\test.csv'
 
+load.train_image_dir = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\idrid\IDRID_dataset\images\train'
+load.test_image_dir = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\idrid\IDRID_dataset\images\test'
+load.train_labels_path = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\idrid\IDRID_dataset\labels\train.csv'
+load.test_labels_path = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\idrid\IDRID_dataset\labels\test.csv'
+
+#load.train_image_dir = '/home/data/IDRID_dataset/images/train'
+#load.test_image_dir = '/home/data/IDRID_dataset/images/test'
+#load.train_labels_path = '/home/data/IDRID_dataset/labels/train.csv'
+#load.test_labels_path = '/home/data/IDRID_dataset/labels/test.csv'
+
+#load.batch_size = 32
+preprocess.img_height=256
+preprocess.img_width=256
+prepare.batch_size = 32
+prepare.caching = False
+
+
+
+
+
+
 preprocess.img_height = 256
 preprocess.img_width = 256
 prepare.batch_size = 32
