@@ -1,7 +1,0 @@
-2024-12-12 14:04:07.904118: E tensorflow/compiler/xla/stream_executor/cuda/cuda_dnn.cc:9342] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
-2024-12-12 14:04:07.904183: E tensorflow/compiler/xla/stream_executor/cuda/cuda_fft.cc:609] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
-2024-12-12 14:04:07.904388: E tensorflow/compiler/xla/stream_executor/cuda/cuda_blas.cc:1518] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
-Traceback (most recent call last):
-  File "/home/RUS_CIP/st189939/dl-lab-24w-team03/diabetic_retinopathy/main.py", line 20, in <module>
-    from models.architectures import vgg_like, res_net50_model,custom_model
-ImportError: cannot import name 'custom_model' from 'models.architectures' (/home/RUS_CIP/st189939/dl-lab-24w-team03/diabetic_retinopathy/models/architectures.py)
