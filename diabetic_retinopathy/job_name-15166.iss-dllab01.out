@@ -1,0 +1,72 @@
+2024-12-12 23:24:53.193086: E tensorflow/compiler/xla/stream_executor/cuda/cuda_dnn.cc:9342] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2024-12-12 23:24:53.193158: E tensorflow/compiler/xla/stream_executor/cuda/cuda_fft.cc:609] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2024-12-12 23:24:53.193369: E tensorflow/compiler/xla/stream_executor/cuda/cuda_blas.cc:1518] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+I1212 23:24:57.288078 131590957314624 datasets.py:13] Preparing dataset idrid...
+W1212 23:25:23.443180 131590957314624 image.py:705] Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [-0.044911325..0.951539].
+{'path_model_id': '/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2024-12-12T23-24-57-285110', 'path_logs_train': '/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2024-12-12T23-24-57-285110/logs/run.log', 'path_ckpts_train': '/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2024-12-12T23-24-57-285110/ckpts', 'path_gin': '/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2024-12-12T23-24-57-285110/config_operative.gin'}
+/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2024-12-12T16-34-16-138590/ckpts
+Class distribution in before balance training set: {0: 134, 1: 197}
+train_dataset_size : 331
+validation_dataset_size : 83
+test_dataset_size : 103
+class_lables : [1, 0]
+num_classes : 2
+image_shape : (256, 256, 3)
+batch_shape : (32, 256, 256, 3)
+Model: "modified_vgg16"
+_________________________________________________________________
+ Layer (type)                Output Shape              Param #   
+=================================================================
+ input_1 (InputLayer)        [(None, 256, 256, 3)]     0         
+                                                                 
+ block1_conv1 (Conv2D)       (None, 256, 256, 64)      1792      
+                                                                 
+ block1_conv2 (Conv2D)       (None, 256, 256, 64)      36928     
+                                                                 
+ block1_pool (MaxPooling2D)  (None, 128, 128, 64)      0         
+                                                                 
+ block2_conv1 (Conv2D)       (None, 128, 128, 128)     73856     
+                                                                 
+ block2_conv2 (Conv2D)       (None, 128, 128, 128)     147584    
+                                                                 
+ block2_pool (MaxPooling2D)  (None, 64, 64, 128)       0         
+                                                                 
+ block3_conv1 (Conv2D)       (None, 64, 64, 256)       295168    
+                                                                 
+ block3_conv2 (Conv2D)       (None, 64, 64, 256)       590080    
+                                                                 
+ block3_conv3 (Conv2D)       (None, 64, 64, 256)       590080    
+                                                                 
+ block3_pool (MaxPooling2D)  (None, 32, 32, 256)       0         
+                                                                 
+ block4_conv1 (Conv2D)       (None, 32, 32, 512)       1180160   
+                                                                 
+ block4_conv2 (Conv2D)       (None, 32, 32, 512)       2359808   
+                                                                 
+ block4_conv3 (Conv2D)       (None, 32, 32, 512)       2359808   
+                                                                 
+ block4_pool (MaxPooling2D)  (None, 16, 16, 512)       0         
+                                                                 
+ block5_conv1 (Conv2D)       (None, 16, 16, 512)       2359808   
+                                                                 
+ block5_conv2 (Conv2D)       (None, 16, 16, 512)       2359808   
+                                                                 
+ block5_conv3 (Conv2D)       (None, 16, 16, 512)       2359808   
+                                                                 
+ block5_pool (MaxPooling2D)  (None, 8, 8, 512)         0         
+                                                                 
+ global_average_pooling2d (  (None, 512)               0         
+ GlobalAveragePooling2D)                                         
+                                                                 
+ dense (Dense)               (None, 512)               262656    
+                                                                 
+ dropout (Dropout)           (None, 512)               0         
+                                                                 
+ dense_1 (Dense)             (None, 2)                 1026      
+                                                                 
+=================================================================
+Total params: 14978370 (57.14 MB)
+Trainable params: 263682 (1.01 MB)
+Non-trainable params: 14714688 (56.13 MB)
+_________________________________________________________________
+slurmstepd: error: *** JOB 15166 ON iss-dllab01 CANCELLED AT 2024-12-12T23:28:31 ***

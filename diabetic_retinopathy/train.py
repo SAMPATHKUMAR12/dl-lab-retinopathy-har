@@ -4,16 +4,11 @@ import logging
 
 @gin.configurable
 class Trainer(object):
-    def __init__(self, model, ds_train, ds_val, ds_info, run_paths, total_steps, log_interval, ckpt_interval):
-        # Summary Writer
-        # ....
-
-        # Checkpoint Manager
-        # ...
+    def __init__(self, model, ds_train, ds_val, ds_info, run_paths, total_steps, log_interval, ckpt_interval, learning_rate):
 
         # Loss objective
         self.loss_object = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
-        self.optimizer = tf.keras.optimizers.Adam(learning_rate=0.001)
+        self.optimizer = tf.keras.optimizers.Adam(learning_rate=learning_rate)
 
         # Metrics
         self.train_loss = tf.keras.metrics.Mean(name='train_loss')
@@ -21,6 +16,19 @@ class Trainer(object):
 
         self.val_loss = tf.keras.metrics.Mean(name='val_loss')
         self.val_accuracy = tf.keras.metrics.SparseCategoricalAccuracy(name='val_accuracy')
+
+
+        # # Loss objective
+        # self.loss_object = tf.keras.losses.BinaryCrossentropy(from_logits=False)  # Use `from_logits=True` if no sigmoid activation
+        # self.optimizer = tf.keras.optimizers.Adam(learning_rate=learning_rate)
+
+        # # Metrics
+        # self.train_loss = tf.keras.metrics.Mean(name='train_loss')
+        # self.train_accuracy = tf.keras.metrics.BinaryAccuracy(name='train_accuracy')
+
+        # self.val_loss = tf.keras.metrics.Mean(name='val_loss')
+        # self.val_accuracy = tf.keras.metrics.BinaryAccuracy(name='val_accuracy')
+
 
         self.model = model
         self.ds_train = ds_train
@@ -30,6 +38,20 @@ class Trainer(object):
         self.total_steps = total_steps
         self.log_interval = log_interval
         self.ckpt_interval = ckpt_interval
+
+        # Checkpoint Manager
+        # ...
+        self.checkpoint_path = run_paths["path_ckpts_train"]
+        self.checkpoint = tf.train.Checkpoint(step=tf.Variable(1),
+                                              optimizer=self.optimizer, model=self.model)
+        self.checkpoint_manager = tf.train.CheckpointManager(
+            self.checkpoint, directory=self.checkpoint_path, max_to_keep=3)
+
+        self.checkpoint.restore(self.checkpoint_manager.latest_checkpoint)
+        if self.checkpoint_manager.latest_checkpoint:
+            print("Restored from {}".format(self.checkpoint_manager.latest_checkpoint))
+        else:
+            print("Initializing from scratch.")
 
     @tf.function
     def train_step(self, images, labels):
@@ -58,10 +80,10 @@ class Trainer(object):
         for idx, (images, labels) in enumerate(self.ds_train):
             print("i am in for ")
 
-            step = idx + 1
+            self.checkpoint.step.assign_add(1)
             self.train_step(images, labels)
 
-            if step % self.log_interval == 0:
+            if int(self.checkpoint.step) % self.log_interval == 0:
                 print("in if ")
 
                 # Reset test metrics
@@ -72,7 +94,7 @@ class Trainer(object):
                     self.val_step(val_images, val_labels)
 
                 template = 'Step {}, Loss: {}, Accuracy: {}, Validation Loss: {}, Validation Accuracy: {}'
-                logging.info(template.format(step,
+                logging.info(template.format(int(self.checkpoint.step),
                                              self.train_loss.result(),
                                              self.train_accuracy.result() * 100,
                                              self.val_loss.result(),
@@ -87,13 +109,15 @@ class Trainer(object):
 
                 yield self.val_accuracy.result().numpy()
 
-            if step % self.ckpt_interval == 0:
+            if int(self.checkpoint.step) % self.ckpt_interval == 0:
                 logging.info(f'Saving checkpoint to {self.run_paths["path_ckpts_train"]}.')
                 # Save checkpoint
                 # ...
+                self.checkpoint_manager.save()
 
-            if step % self.total_steps == 0:
-                logging.info(f'Finished training after {step} steps.')
+            if int(self.checkpoint.step) % self.total_steps == 0:
+                logging.info(f'Finished training after {int(self.checkpoint.step)} steps.')
                 # Save final checkpoint
                 # ...
+                self.checkpoint_manager.save()
                 return self.val_accuracy.result().numpy()
