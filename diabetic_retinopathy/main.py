@@ -37,7 +37,7 @@ def main(argv):
 
     # checkpoint = run_paths['path_ckpts_train']
     # checkpoint = r"C:\Users\Sampath\Desktop\DL lab\repo\dl-lab-24w-team03\experiments\hello\ckpts"
-    checkpoint = r"/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2024-12-13T03-20-27-416476/ckpts"
+    checkpoint = r"/home/RUS_CIP/st189939/dl-lab-24w-team03/experiments/vgg16_train/vgg16_train/ckpts"
     print(checkpoint)
 
     # setup pipeline
@@ -72,7 +72,7 @@ def main(argv):
         last_layer = last_conv_layer.name
 
         image_path = '/home/data/IDRID_dataset/images/test/IDRiD_001.jpg'
-        grad_path = '/home/RUS_CIP/st190241/dl-lab-24w-team03'
+        grad_path = '/home/RUS_CIP/st189939/dl-lab-24w-team03'
         # perform grad cam on the selected model
         grad_cam = GradCam(model)
         img_array = grad_cam.get_img_array(image_path)
@@ -82,7 +82,7 @@ def main(argv):
         # Display heatmap
         plt.matshow(heatmap)
         plt.show()
-        name = "samp"
+        name = "sow"
         grad_cam_path = '{}/IDRiD_001_{}.jpg'.format(grad_path, name)
         logging.info(f"Saving grad cam image at {grad_cam_path}")
         # save grad cam result

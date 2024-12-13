@@ -53,7 +53,7 @@ from tensorflow.keras import layers, models
 
 
 
-79%
+#79%
 @gin.configurable
 def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
     inputs = tf.keras.Input(input_shape)

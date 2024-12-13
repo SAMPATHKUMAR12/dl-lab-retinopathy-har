@@ -37,33 +37,33 @@ def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_p
 
         ds_train = oversample(ds_train, train_class_distribution)
 
-        # # Get class distribution
-        # train_class_distribution = get_class_distribution(ds_train)
-        # print(f"Class distribution in after balance training set: {train_class_distribution}")
+       # Get class distribution
+        train_class_distribution = get_class_distribution(ds_train)
+        print(f"Class distribution in after balance training set: {train_class_distribution}")
 
-        # # Get class distribution
-        # val_class_distribution = get_class_distribution(ds_val)
-        # print(f"Class distribution in Val set: {val_class_distribution}")
+        # Get class distribution
+        val_class_distribution = get_class_distribution(ds_val)
+        print(f"Class distribution in Val set: {val_class_distribution}")
 
-        # # Get class distribution
-        # test_class_distribution = get_class_distribution(ds_test)
-        # print(f"Class distribution in test set: {test_class_distribution}")
+        # Get class distribution
+        test_class_distribution = get_class_distribution(ds_test)
+        print(f"Class distribution in test set: {test_class_distribution}")
 
 
         # get unique class labels
         unique_labels = get_unique_labels(ds_train)
 
         # Get the size of the train dataset
-        # train_samples = get_dataset_size(ds_train)
-        # val_samples = get_dataset_size(ds_val)
-        # test_samples = get_dataset_size(ds_test)
+        train_samples = get_dataset_size(ds_train)
+        val_samples = get_dataset_size(ds_val)
+        test_samples = get_dataset_size(ds_test)
 
 
         # ds_info dict
         ds_info = create_ds_info(
-            train_dataset_size =331, # train_samples,
-            validation_dataset_size= 83, #val_samples,
-            test_dataset_size = 103 #test_samples
+            train_dataset_size = train_samples,
+            validation_dataset_size= val_samples,
+            test_dataset_size = test_samples
         )
         # Adding new elements dynamically to ds_info
         ds_info.update(create_ds_info(class_lables=unique_labels, num_classes=len(unique_labels)))
