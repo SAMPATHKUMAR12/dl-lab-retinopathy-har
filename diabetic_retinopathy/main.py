@@ -81,7 +81,7 @@ def main(argv):
         # Display heatmap
         plt.matshow(heatmap)
         plt.show()
-        name = "samp"
+        name = "grad_image"
         grad_cam_path = '{}/IDRiD_001_{}.jpg'.format(grad_path, name)
         logging.info(f"Saving grad cam image at {grad_cam_path}")
         # save grad cam result
