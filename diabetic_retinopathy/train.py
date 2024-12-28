@@ -18,18 +18,6 @@ class Trainer(object):
         self.val_accuracy = tf.keras.metrics.SparseCategoricalAccuracy(name='val_accuracy')
 
 
-        # # Loss objective
-        # self.loss_object = tf.keras.losses.BinaryCrossentropy(from_logits=False)  # Use `from_logits=True` if no sigmoid activation
-        # self.optimizer = tf.keras.optimizers.Adam(learning_rate=learning_rate)
-
-        # # Metrics
-        # self.train_loss = tf.keras.metrics.Mean(name='train_loss')
-        # self.train_accuracy = tf.keras.metrics.BinaryAccuracy(name='train_accuracy')
-
-        # self.val_loss = tf.keras.metrics.Mean(name='val_loss')
-        # self.val_accuracy = tf.keras.metrics.BinaryAccuracy(name='val_accuracy')
-
-
         self.model = model
         self.ds_train = ds_train
         self.ds_val = ds_val

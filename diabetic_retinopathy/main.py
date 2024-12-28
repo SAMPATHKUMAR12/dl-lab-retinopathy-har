@@ -36,8 +36,7 @@ def main(argv):
     utils_params.save_config(run_paths['path_gin'], gin.config_str())
 
     # checkpoint = run_paths['path_ckpts_train']
-    # checkpoint = r"C:\Users\Sampath\Desktop\DL lab\repo\dl-lab-24w-team03\experiments\hello\ckpts"
-    checkpoint = r"/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2024-12-13T03-20-27-416476/ckpts"
+    checkpoint = r"/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/vgg16_train/ckpts"
     print(checkpoint)
 
     # setup pipeline
@@ -82,7 +81,7 @@ def main(argv):
         # Display heatmap
         plt.matshow(heatmap)
         plt.show()
-        name = "samp"
+        name = "grad_image"
         grad_cam_path = '{}/IDRiD_001_{}.jpg'.format(grad_path, name)
         logging.info(f"Saving grad cam image at {grad_cam_path}")
         # save grad cam result
