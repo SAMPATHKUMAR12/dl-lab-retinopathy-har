@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 FLAGS = flags.FLAGS
-flags.DEFINE_boolean('train', True, 'Specify whether to train or evaluate a model.')
+flags.DEFINE_boolean('train', False, 'Specify whether to train or evaluate a model.')
 
 def main(argv):
 
@@ -35,7 +35,7 @@ def main(argv):
 
     utils_params.save_config(run_paths['path_gin'], gin.config_str())
 
-    checkpoint = r"/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/vgg16_train/ckpts"
+    checkpoint = r"/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-06T17-14-43-762417/ckpts"
 
     # setup pipeline
     ds_train, ds_val, ds_test = datasets.load()
@@ -55,7 +55,6 @@ def main(argv):
         evaluate(model,
                  checkpoint,
                  ds_test,
-                 ds_info,
                  run_paths)
 
         # Retrieve the last Conv2D layer

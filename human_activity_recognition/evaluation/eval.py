@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 
-def evaluate(model, checkpoint_dir, ds_test, ds_info, run_paths):
+def evaluate(model, checkpoint_dir, ds_test, run_paths):
     """
     Evaluates a TensorFlow model using a checkpoint directory.
 
@@ -14,7 +14,6 @@ def evaluate(model, checkpoint_dir, ds_test, ds_info, run_paths):
         model (tf.keras.Model): The TensorFlow model to evaluate.
         checkpoint_dir (str): Path to the checkpoint directory.
         ds_test (tf.data.Dataset): Test dataset.
-        ds_info (dict): Dataset information (e.g., class labels).
         run_paths (dict): Paths for saving results.
 
     Returns:
@@ -38,7 +37,7 @@ def evaluate(model, checkpoint_dir, ds_test, ds_info, run_paths):
     for images, labels in ds_test:
         predictions = model(images, training=False)  # Make predictions
         preds = tf.argmax(predictions, axis=1).numpy()  # Get class indices
-        labels = labels.numpy()  # Convert labels to numpy (assuming labels are not one-hot encoded)
+        labels = tf.argmax(labels, axis=1).numpy()  # Convert one-hot encoded labels to indices if needed
 
         all_preds.extend(preds)
         all_labels.extend(labels)
@@ -48,13 +47,11 @@ def evaluate(model, checkpoint_dir, ds_test, ds_info, run_paths):
     accuracy_percentage = accuracy * 100  # Convert to percentage
     print(f"Test Accuracy: {accuracy_percentage:.2f}%")  # Print accuracy as a percentage
 
-
     # Generate classification report
-    class_labels = ds_info.get('class_labels', [0, 1])  # Default to binary classes [0, 1]
+    class_labels = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]  # 12 classes
     target_names = [str(label) for label in class_labels]
     print("\nClassification Report:\n")
     print(classification_report(all_labels, all_preds, target_names=target_names))
-
 
     # Confusion matrix
     conf_matrix = confusion_matrix(all_labels, all_preds)
@@ -79,4 +76,5 @@ def evaluate(model, checkpoint_dir, ds_test, ds_info, run_paths):
     results_df.to_csv(results_dir, index=False)
     print(f"Results saved to {results_dir}")
 
-    return accuracy
+    return accuracy_percentage
+
