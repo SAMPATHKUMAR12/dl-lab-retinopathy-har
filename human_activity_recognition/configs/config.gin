@@ -1,0 +1,23 @@
+# Architectures
+
+
+# Layers
+
+
+# Training
+Trainer.total_steps = 1e5
+Trainer.log_interval = 1e4
+Trainer.ckpt_interval = 1e4
+Trainer.learning_rate=0.001
+
+
+# Input pipeline
+load.name = 'hapt'
+
+load.raw_data_dir = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\HAPT_dataset\RawData'
+load.labels_file_path = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\HAPT_dataset\RawData\labels.txt'
+
+#load.raw_data_dir = '/home/data/HAPT_dataset/RawData'
+#load.labels_file_path='/home/data/HAPT_dataset/RawData/labels.txt'
+load.sequence_length=100
+
