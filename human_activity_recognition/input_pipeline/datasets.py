@@ -11,32 +11,11 @@ from tensorflow.keras.layers import LSTM, Dense
 from sklearn.metrics import confusion_matrix, classification_report
 import seaborn as sns
 
+
 @gin.configurable
-def load(name, train_image_dir=None, test_image_dir=None, train_labels_path=None, test_labels_path=None):
+def load(name, raw_data_dir, labels_file_path, sequence_length):
     if name == "hapt":
         logging.info(f"Preparing dataset {name}...")
-
-        def normalize_data(X, mean=None, std=None):
-            """
-            Normalize the data using Z-Score normalization for each channel independently.
-            Parameters:
-                X (numpy.ndarray): The input data of shape (num_samples, sequence_length, num_channels).
-                mean (numpy.ndarray): Precomputed mean values for each channel (optional).
-                std (numpy.ndarray): Precomputed standard deviation values for each channel (optional).
-            Returns:
-                X_normalized (numpy.ndarray): The normalized data.
-                mean (numpy.ndarray): Mean values for each channel.
-                std (numpy.ndarray): Standard deviation values for each channel.
-            """
-            if mean is None or std is None:
-                # Calculate mean and std for each channel across the entire dataset
-                mean = X.mean(axis=(0, 1), keepdims=True)
-                std = X.std(axis=(0, 1), keepdims=True)
-
-            # Normalize data (avoid division by zero)
-            X_normalized = (X - mean) / (std + 1e-8)
-            return X_normalized, mean, std
-
 
         def process_all_files(raw_data_dir, labels_file_path, sequence_length):
             labels = pd.read_csv(labels_file_path, delim_whitespace=True, header=None,
@@ -107,12 +86,6 @@ def load(name, train_image_dir=None, test_image_dir=None, train_labels_path=None
             return X_train, y_train, X_val, y_val, X_test, y_test
 
 
-   
-
-        # Define paths and sequence length
-        raw_data_dir = "/home/data/HAPT_dataset/RawData"
-        labels_file_path = "/home/data/HAPT_dataset/RawData/labels.txt"
-        sequence_length = 100
 
         # Process dataset
         X_train, y_train, X_val, y_val, X_test, y_test = process_all_files(
@@ -129,7 +102,6 @@ def load(name, train_image_dir=None, test_image_dir=None, train_labels_path=None
 
         # Normalize the training data and compute mean/std
         X_train, train_mean, train_std = normalize_data(X_train)
-
         # Normalize the validation and test data using the training mean/std
         X_val, _, _ = normalize_data(X_val, mean=train_mean, std=train_std)
         X_test, _, _ = normalize_data(X_test, mean=train_mean, std=train_std)
@@ -189,3 +161,14 @@ def load(name, train_image_dir=None, test_image_dir=None, train_labels_path=None
 
     else:
         raise ValueError(f"Dataset {name} is not supported.")
+
+
+
+def normalize_data(X, mean=None, std=None):
+    if mean is None or std is None:
+        # Calculate mean and std for each channel across the entire dataset
+        mean = X.mean(axis=(0, 1), keepdims=True)
+        std = X.std(axis=(0, 1), keepdims=True)
+    # Normalize data (avoid division by zero)
+    X_normalized = (X - mean) / (std + 1e-8)
+    return X_normalized, mean, std

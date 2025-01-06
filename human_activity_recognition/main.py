@@ -15,7 +15,7 @@ from evaluation.eval import evaluate
 from input_pipeline import datasets
 from utils import utils_params, utils_misc
 from models.architectures import  vgg16_model, vgg_like
-from visualization.gradcam import GradCam
+# from visualization.gradcam import GradCam
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -26,7 +26,7 @@ def main(argv):
 
     # generate folder structures
     run_paths = utils_params.gen_run_folder()
-    print(run_paths)
+
     # set loggers
     utils_misc.set_loggers(run_paths['path_logs_train'], logging.INFO)
 
@@ -35,9 +35,7 @@ def main(argv):
 
     utils_params.save_config(run_paths['path_gin'], gin.config_str())
 
-    # checkpoint = run_paths['path_ckpts_train']
     checkpoint = r"/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/vgg16_train/ckpts"
-    # print(checkpoint)
 
     # setup pipeline
     ds_train, ds_val, ds_test, ds_info = datasets.load()
