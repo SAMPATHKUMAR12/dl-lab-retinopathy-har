@@ -107,10 +107,15 @@ def load(name, raw_data_dir, labels_file_path, sequence_length):
         X_test, _, _ = normalize_data(X_test, mean=train_mean, std=train_std)
 
 
+        # Adjust the labels to start from 0
+        y_train = y_train - 1
+        y_val = y_val - 1
+        y_test = y_test - 1
+
         # One-hot encode labels
-        y_train_onehot = to_categorical(y_train)
-        y_val_onehot = to_categorical(y_val)
-        y_test_onehot = to_categorical(y_test)
+        y_train_onehot = to_categorical(y_train, num_classes=12)
+        y_val_onehot = to_categorical(y_val, num_classes=12)
+        y_test_onehot = to_categorical(y_test, num_classes=12)
 
         # Create TensorFlow datasets
         def create_tf_dataset(X, y):
@@ -119,48 +124,54 @@ def load(name, raw_data_dir, labels_file_path, sequence_length):
         train_dataset = create_tf_dataset(X_train, y_train_onehot)
         val_dataset = create_tf_dataset(X_val, y_val_onehot)
         test_dataset = create_tf_dataset(X_test, y_test_onehot)
+        
+        # Repeat the train dataset indefinitely
+        train_dataset = train_dataset.repeat(-1)
 
         print("Unique labels in y_train:", np.unique(y_train))
         print("Unique labels in y_val:", np.unique(y_val))
         print("Unique labels in y_test:", np.unique(y_test))
 
-        # Build the LSTM model
-        model = Sequential([
-            LSTM(64, input_shape=(sequence_length, 6), return_sequences=False),
-            Dense(32, activation='relu'),
-            Dense(y_train_onehot.shape[1], activation='softmax')
-        ])
-        model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
+    return train_dataset, val_dataset, test_dataset
 
-        # Train the model
-        history = model.fit(train_dataset, validation_data=val_dataset, epochs=20)
+        # # Build the LSTM model
+        # model = Sequential([
+        #     LSTM(64, input_shape=(sequence_length, 6), return_sequences=False),
+        #     Dense(32, activation='relu'),
+        #     Dense(y_train_onehot.shape[1], activation='softmax')
+        # ])
+        # model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
 
-        # Evaluate the model
-        test_loss, test_accuracy = model.evaluate(test_dataset)
-        print(f"Test Accuracy: {test_accuracy:.2f}")
+        # # Train the model
+        # history = model.fit(train_dataset, validation_data=val_dataset, epochs=20)
 
-        # Plot training and validation accuracy
-        plt.plot(history.history['accuracy'], label='Train Accuracy')
-        plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
-        plt.legend()
-        plt.show()
+        # # Evaluate the model
+        # test_loss, test_accuracy = model.evaluate(test_dataset)
+        # print(f"Test Accuracy: {test_accuracy:.2f}")
 
-        # Confusion matrix and classification report
-        y_pred = np.argmax(model.predict(X_test), axis=-1)
-        cm = confusion_matrix(y_test, y_pred)
+        # # Plot training and validation accuracy
+        # plt.plot(history.history['accuracy'], label='Train Accuracy')
+        # plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
+        # plt.legend()
+        # plt.show()
 
-        plt.figure(figsize=(12, 10))
-        sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=np.unique(y_test), yticklabels=np.unique(y_test))
-        plt.title('Confusion Matrix')
-        plt.xlabel('Predicted Labels')
-        plt.ylabel('True Labels')
-        plt.savefig('confusion_matrix.png', dpi=300, bbox_inches='tight')
-        plt.close()
+        # # Confusion matrix and classification report
+        # y_pred = np.argmax(model.predict(X_test), axis=-1)
+        # cm = confusion_matrix(y_test, y_pred)
 
-        print(classification_report(y_test, y_pred))
+        # plt.figure(figsize=(12, 10))
+        # sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=np.unique(y_test), yticklabels=np.unique(y_test))
+        # plt.title('Confusion Matrix')
+        # plt.xlabel('Predicted Labels')
+        # plt.ylabel('True Labels')
+        # plt.savefig('confusion_matrix.png', dpi=300, bbox_inches='tight')
+        # plt.close()
 
-    else:
-        raise ValueError(f"Dataset {name} is not supported.")
+        # print(classification_report(y_test, y_pred))
+
+#     else:
+#         raise ValueError(f"Dataset {name} is not supported.")
+# return 
 
 
 
@@ -172,3 +183,6 @@ def normalize_data(X, mean=None, std=None):
     # Normalize data (avoid division by zero)
     X_normalized = (X - mean) / (std + 1e-8)
     return X_normalized, mean, std
+
+
+

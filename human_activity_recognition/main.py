@@ -14,7 +14,7 @@ from train import Trainer
 from evaluation.eval import evaluate
 from input_pipeline import datasets
 from utils import utils_params, utils_misc
-from models.architectures import  vgg16_model, vgg_like
+from models.architectures import  vgg16_model
 # from visualization.gradcam import GradCam
 import matplotlib.pyplot as plt
 import numpy as np
@@ -38,19 +38,17 @@ def main(argv):
     checkpoint = r"/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/vgg16_train/ckpts"
 
     # setup pipeline
-    ds_train, ds_val, ds_test, ds_info = datasets.load()
+    ds_train, ds_val, ds_test = datasets.load()
 
-    print(1/0)
 
     # model
-    # model = vgg_like(input_shape=ds_info['image_shape'], n_classes=ds_info['num_classes'])
-    model = vgg16_model(input_shape=ds_info['image_shape'], n_classes=ds_info['num_classes'])
+    model = vgg16_model(input_shape=(100, 6),sequence_length=100, n_classes=12)
     model.summary()
 
 
 
     if FLAGS.train:
-        trainer = Trainer(model, ds_train, ds_val, ds_info, run_paths)
+        trainer = Trainer(model, ds_train, ds_val, run_paths)
         for _ in trainer.train():
             continue
     else:

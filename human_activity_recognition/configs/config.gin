@@ -1,6 +1,5 @@
 # Architectures
-vgg16_model.dense_units = 512
-vgg16_model.dropout_rate = 0.387642
+
 
 
 
@@ -8,9 +7,9 @@ vgg16_model.dropout_rate = 0.387642
 vgg_block.kernel_size = (3, 3)
 
 # Training
-Trainer.total_steps = 100000
-Trainer.log_interval = 10000
-Trainer.ckpt_interval = 10000
+Trainer.total_steps = 10000
+Trainer.log_interval = 1000
+Trainer.ckpt_interval = 1000
 Trainer.learning_rate = 0.001
 
 

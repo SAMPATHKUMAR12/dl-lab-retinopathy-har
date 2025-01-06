@@ -4,24 +4,26 @@ import logging
 
 @gin.configurable
 class Trainer(object):
-    def __init__(self, model, ds_train, ds_val, ds_info, run_paths, total_steps, log_interval, ckpt_interval, learning_rate):
+    def __init__(self, model, ds_train, ds_val, run_paths, total_steps, log_interval, ckpt_interval, learning_rate):
 
         # Loss objective
-        self.loss_object = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
+        self.loss_object = tf.keras.losses.CategoricalCrossentropy(from_logits=True)
+
+        # Optimizer
         self.optimizer = tf.keras.optimizers.Adam(learning_rate=learning_rate)
 
         # Metrics
         self.train_loss = tf.keras.metrics.Mean(name='train_loss')
-        self.train_accuracy = tf.keras.metrics.SparseCategoricalAccuracy(name='train_accuracy')
+        self.train_accuracy = tf.keras.metrics.CategoricalAccuracy(name='train_accuracy')
 
         self.val_loss = tf.keras.metrics.Mean(name='val_loss')
-        self.val_accuracy = tf.keras.metrics.SparseCategoricalAccuracy(name='val_accuracy')
+        self.val_accuracy = tf.keras.metrics.CategoricalAccuracy(name='val_accuracy')
 
 
         self.model = model
         self.ds_train = ds_train
         self.ds_val = ds_val
-        self.ds_info = ds_info
+        # self.ds_info = ds_info
         self.run_paths = run_paths
         self.total_steps = total_steps
         self.log_interval = log_interval
