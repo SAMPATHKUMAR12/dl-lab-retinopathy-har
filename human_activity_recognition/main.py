@@ -14,7 +14,7 @@ from train import Trainer
 from evaluation.eval import evaluate
 from input_pipeline import datasets
 from utils import utils_params, utils_misc
-from models.architectures import  vgg16_model
+from models.architectures import  lstm_model
 # from visualization.gradcam import GradCam
 import matplotlib.pyplot as plt
 import numpy as np
@@ -42,7 +42,7 @@ def main(argv):
 
 
     # model
-    model = vgg16_model(input_shape=(100, 6),sequence_length=100, n_classes=12)
+    model = lstm_model(input_shape=(100, 6),sequence_length=100, n_classes=12)
     model.summary()
 
 

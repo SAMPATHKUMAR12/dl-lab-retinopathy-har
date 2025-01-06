@@ -15,7 +15,7 @@ from tensorflow.keras import Sequential
 from tensorflow.keras.layers import LSTM, Dense
 
 @gin.configurable
-def vgg16_model(input_shape,sequence_length=100, n_classes=12):
+def lstm_model(input_shape,sequence_length=100, n_classes=12):
     model = Sequential([
         LSTM(64, input_shape=(100, 6), return_sequences=False),
         Dense(32, activation='relu'),
