@@ -1,33 +1,68 @@
 import gin
 import logging
 import tensorflow as tf
-import tensorflow_datasets as tfds
+import numpy as np
 import pandas as pd
 import os
 import matplotlib.pyplot as plt
-import numpy as np
-from input_pipeline.preprocessing import preprocess, augment
 from tensorflow.keras.utils import to_categorical
-from sklearn.model_selection import train_test_split
 from tensorflow.keras import Sequential
 from tensorflow.keras.layers import LSTM, Dense
+from sklearn.metrics import confusion_matrix, classification_report
+import seaborn as sns
 
 @gin.configurable
-def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_path):
+def load(name, train_image_dir=None, test_image_dir=None, train_labels_path=None, test_labels_path=None):
     if name == "hapt":
         logging.info(f"Preparing dataset {name}...")
 
-        def normalize_data(X):
-            mean = X.mean(axis=(0, 1), keepdims=True)
-            std = X.std(axis=(0, 1), keepdims=True)
-            return (X - mean) / std
+        def normalize_data(X, mean=None, std=None):
+            """
+            Normalize the data using Z-Score normalization for each channel independently.
+            Parameters:
+                X (numpy.ndarray): The input data of shape (num_samples, sequence_length, num_channels).
+                mean (numpy.ndarray): Precomputed mean values for each channel (optional).
+                std (numpy.ndarray): Precomputed standard deviation values for each channel (optional).
+            Returns:
+                X_normalized (numpy.ndarray): The normalized data.
+                mean (numpy.ndarray): Mean values for each channel.
+                std (numpy.ndarray): Standard deviation values for each channel.
+            """
+            if mean is None or std is None:
+                # Calculate mean and std for each channel across the entire dataset
+                mean = X.mean(axis=(0, 1), keepdims=True)
+                std = X.std(axis=(0, 1), keepdims=True)
+
+            # Normalize data (avoid division by zero)
+            X_normalized = (X - mean) / (std + 1e-8)
+            return X_normalized, mean, std
+
 
         def process_all_files(raw_data_dir, labels_file_path, sequence_length):
             labels = pd.read_csv(labels_file_path, delim_whitespace=True, header=None,
-                                names=['Experiment', 'User', 'Activity', 'Start', 'End'])
+                                 names=['Experiment', 'User', 'Activity', 'Start', 'End'])
 
-            X_all_segments = []
-            y_all_segments = []
+            # Define user splits
+            train_users = list(range(1, 22))  # Users 1 to 21
+            val_users = list(range(28, 31))  # Users 28 to 30
+            test_users = list(range(22, 28))  # Users 22 to 27
+
+            # Initialize containers
+            X_train, y_train = [], []
+            X_val, y_val = [], []
+            X_test, y_test = [], []
+
+            # Function to allocate segments based on user split
+            def allocate_segments(user_id, segment, activity):
+                if user_id in train_users:
+                    X_train.append(segment)
+                    y_train.append(activity)
+                elif user_id in val_users:
+                    X_val.append(segment)
+                    y_val.append(activity)
+                elif user_id in test_users:
+                    X_test.append(segment)
+                    y_test.append(activity)
 
             for experiment_id in labels['Experiment'].unique():
                 for user_id in labels[labels['Experiment'] == experiment_id]['User'].unique():
@@ -57,64 +92,55 @@ def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_p
                         window = combined_data.iloc[start_idx:end_idx]
 
                         # Split window into sequences
-                        # num_sequences = (len(window) - sequence_length + 1) // sequence_length
-                        # print(f"Activity {activity}: Window length = {len(window)}, Num sequences = {num_sequences}")
-                        print(f"Activity {activity}: Window length = {len(window)}")
-
-
-                        # Split window into sequences
                         for i in range(0, len(window) - sequence_length + 1, sequence_length):
-                            segment = window.iloc[i:i + sequence_length].copy()
-                            X_all_segments.append(segment.values)
-                            y_all_segments.append(activity)
+                            segment = window.iloc[i:i + sequence_length].copy().values
+                            allocate_segments(user_id, segment, activity)
 
-            if not X_all_segments:
+            if not X_train or not X_val or not X_test:
                 raise ValueError("No data segments were processed. Check your raw data and labels.")
 
-            X_all = np.array(X_all_segments)
-            y_all = np.array(y_all_segments)
+            # Convert to NumPy arrays
+            X_train, y_train = np.array(X_train), np.array(y_train)
+            X_val, y_val = np.array(X_val), np.array(y_val)
+            X_test, y_test = np.array(X_test), np.array(y_test)
 
-            return X_all, y_all
+            return X_train, y_train, X_val, y_val, X_test, y_test
+
+
+   
 
         # Define paths and sequence length
         raw_data_dir = "/home/data/HAPT_dataset/RawData"
         labels_file_path = "/home/data/HAPT_dataset/RawData/labels.txt"
-        sequence_length = 50
+        sequence_length = 100
 
         # Process dataset
-        X_all, y_all = process_all_files(raw_data_dir, labels_file_path, sequence_length)
+        X_train, y_train, X_val, y_val, X_test, y_test = process_all_files(
+            raw_data_dir, labels_file_path, sequence_length
+        )
 
-        # Normalize data
-        X_all = normalize_data(X_all)
-
-        # Output shapes
-        print(f"X_all shape: {X_all.shape}")  # Expected: (num_segments, sequence_length, 6)
-        print(f"y_all shape: {y_all.shape}")  # Expected: (num_segments,)
-
-        # print(f"Sample X_all[0]:\n{X_all[0]}")  # First segment features
-        # print(f"Sample y_all[:10]: {y_all[:10]}")  # First 10 labels
-
-        print(len(X_all))
-        print(len(y_all))
-
-        unique, counts = np.unique(y_all, return_counts=True)
-        print(f"Label distribution:\n{dict(zip(unique, counts))}")
+        print(X_train)
+        print(y_train)
+        print(len(X_train))
+        print(X_train.shape)
+        print(len(y_train))
+        print(y_train.shape)
 
 
+        # Normalize the training data and compute mean/std
+        X_train, train_mean, train_std = normalize_data(X_train)
 
-        # Split into training (70%), validation (15%), and testing (15%)
-        X_train, X_temp, y_train, y_temp = train_test_split(X_all, y_all, test_size=0.3, random_state=42, stratify=y_all)
-        X_val, X_test, y_val, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
+        # Normalize the validation and test data using the training mean/std
+        X_val, _, _ = normalize_data(X_val, mean=train_mean, std=train_std)
+        X_test, _, _ = normalize_data(X_test, mean=train_mean, std=train_std)
 
-        print(f"Training set: {X_train.shape}, {y_train.shape}")
-        print(f"Validation set: {X_val.shape}, {y_val.shape}")
-        print(f"Test set: {X_test.shape}, {y_test.shape}")
 
+        # One-hot encode labels
         y_train_onehot = to_categorical(y_train)
         y_val_onehot = to_categorical(y_val)
         y_test_onehot = to_categorical(y_test)
 
-
+        # Create TensorFlow datasets
         def create_tf_dataset(X, y):
             return tf.data.Dataset.from_tensor_slices((X, y)).shuffle(buffer_size=1000).batch(32).prefetch(tf.data.AUTOTUNE)
 
@@ -122,7 +148,11 @@ def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_p
         val_dataset = create_tf_dataset(X_val, y_val_onehot)
         test_dataset = create_tf_dataset(X_test, y_test_onehot)
 
+        print("Unique labels in y_train:", np.unique(y_train))
+        print("Unique labels in y_val:", np.unique(y_val))
+        print("Unique labels in y_test:", np.unique(y_test))
 
+        # Build the LSTM model
         model = Sequential([
             LSTM(64, input_shape=(sequence_length, 6), return_sequences=False),
             Dense(32, activation='relu'),
@@ -130,49 +160,32 @@ def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_p
         ])
         model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
 
+        # Train the model
         history = model.fit(train_dataset, validation_data=val_dataset, epochs=20)
 
+        # Evaluate the model
         test_loss, test_accuracy = model.evaluate(test_dataset)
         print(f"Test Accuracy: {test_accuracy:.2f}")
 
-
+        # Plot training and validation accuracy
         plt.plot(history.history['accuracy'], label='Train Accuracy')
         plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
         plt.legend()
         plt.show()
 
-        from sklearn.metrics import confusion_matrix, classification_report
-        import seaborn as sns
-
+        # Confusion matrix and classification report
         y_pred = np.argmax(model.predict(X_test), axis=-1)
         cm = confusion_matrix(y_test, y_pred)
-        sns.heatmap(cm, annot=True, fmt='d')
-        plt.show()
+
+        plt.figure(figsize=(12, 10))
+        sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=np.unique(y_test), yticklabels=np.unique(y_test))
+        plt.title('Confusion Matrix')
+        plt.xlabel('Predicted Labels')
+        plt.ylabel('True Labels')
+        plt.savefig('confusion_matrix.png', dpi=300, bbox_inches='tight')
+        plt.close()
 
         print(classification_report(y_test, y_pred))
-        
-
-        labels = np.unique(y_test)  # Replace with actual label names if available
-
-        plt.figure(figsize=(12, 10))  # Set figure size for better readability
-        sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=labels, yticklabels=labels)
-
-        plt.title('Confusion Matrix', fontsize=18)
-        plt.xlabel('Predicted Labels', fontsize=14)
-        plt.ylabel('True Labels', fontsize=14)
-        plt.xticks(fontsize=12, rotation=45)
-        plt.yticks(fontsize=12, rotation=0)
-
-        # Save the plot as an image
-        plt.savefig('confusion_matrix.png', dpi=300, bbox_inches='tight')  # High-quality image
-        plt.close()  # Close the plot to avoid displaying it inline
-
-
-
-
 
     else:
         raise ValueError(f"Dataset {name} is not supported.")
-    
-
-
