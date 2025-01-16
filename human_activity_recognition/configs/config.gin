@@ -7,9 +7,9 @@
 vgg_block.kernel_size = (3, 3)
 
 # Training
-Trainer.total_steps = 10000
-Trainer.log_interval = 1000
-Trainer.ckpt_interval = 1000
+Trainer.total_steps = 1000
+Trainer.log_interval = 100
+Trainer.ckpt_interval = 100
 Trainer.learning_rate = 0.001
 
 
