@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from input_pipeline.preprocessing import preprocess, augment
 
 @gin.configurable
-def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_path):
+def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_path, validation_split):
     if name == "idrid":
         logging.info(f"Preparing dataset {name}...")
 
@@ -20,50 +20,25 @@ def load(name, train_image_dir, test_image_dir, train_labels_path, test_labels_p
         ds_train = create_tf_dataset(train_image_dir, train_labels)
         ds_test = create_tf_dataset(test_image_dir, test_labels)
 
-        # Split train into training and validation sets
-        validation_split = 0.2
+        # Split train data into training and validation sets
         total_train_samples = len(train_labels)
-
         ds_train = ds_train.shuffle(total_train_samples, seed=42)
         val_size = int(total_train_samples * validation_split)
-
         ds_val = ds_train.take(val_size)
         ds_train = ds_train.skip(val_size)
 
-
-        # Get class distribution
+        # Balance class distribution
         train_class_distribution = get_class_distribution(ds_train)
-        print(f"Class distribution in before balance training set: {train_class_distribution}")
-
         ds_train = oversample(ds_train, train_class_distribution)
-
-        # Get class distribution
-        train_class_distribution = get_class_distribution(ds_train)
-        print(f"Class distribution in after balance training set: {train_class_distribution}")
-
-        # Get class distribution
-        val_class_distribution = get_class_distribution(ds_val)
-        print(f"Class distribution in Val set: {val_class_distribution}")
-
-        # Get class distribution
-        test_class_distribution = get_class_distribution(ds_test)
-        print(f"Class distribution in test set: {test_class_distribution}")
-
 
         # get unique class labels
         unique_labels = get_unique_labels(ds_train)
 
-        # Get the size of the train dataset
-        train_samples = get_dataset_size(ds_train)
-        val_samples = get_dataset_size(ds_val)
-        test_samples = get_dataset_size(ds_test)
-
-
         # ds_info dict
         ds_info = create_ds_info(
-            train_dataset_size = train_samples,
-            validation_dataset_size= val_samples,
-            test_dataset_size = test_samples
+            train_dataset_size = get_dataset_size(ds_train),
+            validation_dataset_size= get_dataset_size(ds_val),
+            test_dataset_size = get_dataset_size(ds_test)
         )
         # Adding new elements dynamically to ds_info
         ds_info.update(create_ds_info(class_lables=unique_labels, num_classes=len(unique_labels)))
@@ -135,13 +110,13 @@ def image_shape(dataset, ds_info):
 
 
 def diplay_images(dataset, dataset_name="Dataset"):
-    for images, labels in dataset.take(1):  # Take the first batch
-        image = images[0]  # Get the first image from the batch
+    for images, labels in dataset.take(1):  
+        image = images[0]  
         label = labels[0]
         # Display the image
-        plt.imshow(image.numpy())  # Convert tensor to numpy array for display
-        plt.axis('off')  # Hide axes
-        plt.title(f"{dataset_name} - Label: {label.numpy()}")  # Display dataset name and label
+        plt.imshow(image.numpy())  
+        plt.axis('off')  
+        plt.title(f"{dataset_name} - Label: {label.numpy()}") 
         plt.show()
 
 
@@ -150,7 +125,7 @@ def create_ds_info(**kwargs):
 
 
 def get_unique_labels(dataset):
-    all_labels = dataset.map(lambda _, label: label)  # Extract labels
+    all_labels = dataset.map(lambda _, label: label) 
     unique_labels = tf.unique(tf.stack(list(all_labels.as_numpy_iterator()))).y
     return unique_labels.numpy().tolist()
 
@@ -167,29 +142,16 @@ def get_dataset_size(dataset):
 
 
 def oversample(dataset, target_class_counts):
-
     # Separate datasets for each class
     class_0_samples = dataset.filter(lambda _, label: label == 0)
     class_1_samples = dataset.filter(lambda _, label: label == 1)
-    
     # Get the target counts for oversampling
     max_count = max(target_class_counts.values())
-    
     # Oversample minority class
     class_0_oversampled = class_0_samples.repeat().take(max_count)
     class_1_oversampled = class_1_samples.repeat().take(max_count)
-    
     # Combine datasets and shuffle
     balanced_dataset = class_0_oversampled.concatenate(class_1_oversampled)
     return balanced_dataset.shuffle(400)
-
-
-
-# # Define your augmentation function (e.g., random flip, rotation)
-# def augment_fn(image):
-#     image = tf.image.random_flip_left_right(image)
-#     image = tf.image.random_brightness(image, max_delta=0.1)
-#     image = tf.image.random_contrast(image, lower=0.9, upper=1.1)
-#     return image
 
 
