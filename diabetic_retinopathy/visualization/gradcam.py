@@ -1,7 +1,5 @@
 import numpy as np
 import tensorflow as tf
-# Display
-# from IPython.display import Image, display
 import matplotlib.cm as cm
 from input_pipeline.preprocessing import preprocess
 import matplotlib.pyplot as plt
@@ -11,7 +9,6 @@ class GradCam(object):
     def __init__(self, model):
         """the class activation map"""
         self.model = model
-
 
     def get_img_array(self, img_path, size=(256, 256)):
         """get numpy array from the image"""
@@ -24,7 +21,6 @@ class GradCam(object):
         # Add batch dimension
         image_preprocess = tf.expand_dims(image_preprocess, axis=0)
         return image_preprocess
-
 
     def make_gradcam_heatmap(self, img_array, last_conv_layer_name, pred_index=None):
         """generate heatmap which will be used for grad cam"""
@@ -48,7 +44,6 @@ class GradCam(object):
         # For visualization purpose, we will also normalize the heatmap between 0 & 1
         heatmap = tf.maximum(heatmap, 0) / tf.math.reduce_max(heatmap)
         return heatmap.numpy()
-
 
     def save_gradcam(self, img_path, heatmap, cam_path, alpha=0.4):
         """function to save grad cam result"""
