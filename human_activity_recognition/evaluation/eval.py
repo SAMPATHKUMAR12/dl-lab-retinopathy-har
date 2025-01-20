@@ -1,4 +1,5 @@
 import tensorflow as tf
+<<<<<<< HEAD
 from sklearn.metrics import accuracy_score
 import gin
 from evaluation.metrics import report_of_classification
@@ -55,3 +56,9 @@ def evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir):
     report_of_classification(all_labels, all_preds, ds_info, run_paths)
 
     return accuracy
+=======
+
+def evaluate(model, checkpoint, ds_test, ds_info, run_paths):
+
+    return
+>>>>>>> REMOVED_KEY
