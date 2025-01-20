@@ -13,6 +13,8 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
         # Load labels
         labels = np.loadtxt(labels_file_path, dtype=int)
 
+
+
         # load and map sensor data per experiment
         def load_experiment_data(exp_id, user_id):
             acc_file = f"acc_exp{exp_id:02d}_user{user_id:02d}.txt"
@@ -37,7 +39,7 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
 
             for exp_id, user_id, activity, start, end in labels:
                 key = (user_id, exp_id)
-                
+                #TODO:add comment about the users
                 if key not in train_data and user_id in train_users:
                     train_data[key] = load_experiment_data(exp_id, user_id)
                     train_labels[key] = np.zeros((train_data[key].shape[0],),dtype=int) if train_data[key] is not None else None
