@@ -1,5 +1,4 @@
 import tensorflow as tf
-<<<<<<< HEAD
 from sklearn.metrics import  confusion_matrix, classification_report
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -65,17 +64,3 @@ def save_evaluation_results(all_labels, all_preds, run_paths):
     })
     results_df.to_csv(results_dir, index=False)
     print(f"Results saved to {results_dir}")
-=======
-
-class ConfusionMatrix(tf.keras.metrics.Metric):
-
-    def __init(self, name="confusion_matrix", **kwargs):
-        super(ConfusionMatrix, self).__init__(name=name, **kwargs)
-        # ...
-
-    def update_state(self, *args, **kwargs):
-        # ...
-
-    def result(self):
-        # ...
->>>>>>> REMOVED_KEY

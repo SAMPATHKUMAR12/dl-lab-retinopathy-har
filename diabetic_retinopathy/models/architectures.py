@@ -30,7 +30,6 @@ def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
 # # 66
 # @gin.configurable
 # def vgg_like(input_shape, n_classes, base_filters, n_blocks, dense_units, dropout_rate):
-<<<<<<< HEAD
 
 #     model = models.Sequential([
 #         layers.Conv2D(32, (3, 3), activation='relu', input_shape=input_shape, padding='same',
@@ -50,24 +49,3 @@ def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
 #     ])
 
 #     return model
-=======
-
-#     model = models.Sequential([
-#         layers.Conv2D(32, (3, 3), activation='relu', input_shape=input_shape, padding='same',
-#                             kernel_regularizer=regularizers.l2(0.01)),
-#         layers.MaxPooling2D((2, 2)),
-#         layers.Conv2D(64, (3, 3), activation='relu', padding='same', kernel_regularizer=regularizers.l2(0.01)),
-#         layers.BatchNormalization(),
-#         layers.MaxPooling2D((2, 2)),
-#         layers.Conv2D(128, (3, 3), activation='relu', padding='same', kernel_regularizer=regularizers.l2(0.01)),
-#         # layers.BatchNormalization(),
-#         layers.MaxPooling2D((2, 2)),
-#         layers.Flatten(),
-#         layers.Dense(128, activation='relu', kernel_regularizer=regularizers.l2(0.01)),
-#         layers.Dropout(0.5),
-#         # layers.Dense(1, activation='sigmoid')  
-#         layers.Dense(2)  # 2 classes for DR severity
-#     ])
-
-#     return model
->>>>>>> REMOVED_KEY

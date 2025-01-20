@@ -10,13 +10,8 @@ Trainer.ckpt_interval = 10000
 Trainer.learning_rate = 0.001
 
 # Evalation
-<<<<<<< HEAD
 evaluate.checkpoint_dir = "/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/vgg16_train/ckpts"
 #evaluate.checkpoint_dir = "/home/RUS_CIP/st189939/dl-lab-24w-team03/experiments/vgg16_train/ckpts"
-=======
-#evaluate.checkpoint_dir = "/home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/vgg16_train/ckpts"
-evaluate.checkpoint_dir = "/home/RUS_CIP/st189939/dl-lab-24w-team03/experiments/vgg16_train/ckpts"
->>>>>>> REMOVED_KEY
 
 # Input pipeline
 load.name = 'idrid'
@@ -34,11 +29,6 @@ prepare.caching = True
 
 #gradcam
 grad_cam_visualization.test_image_path_for_grad_cam_visualization = '/home/data/IDRID_dataset/images/test/IDRiD_001.jpg'
-<<<<<<< HEAD
 grad_cam_visualization.path_to_save_grad_cam_image = '/home/RUS_CIP/st190241/dl-lab-24w-team03/diabetic_retinopathy/visualization/grad_cam_image.jpg'
 #grad_cam_visualization.path_to_save_grad_cam_image = '/home/RUS_CIP/st189939/dl-lab-24w-team03/diabetic_retinopathy/visualization/grad_cam_image.jpg'
 
-=======
-#grad_cam_visualization.path_to_save_grad_cam_image = '/home/RUS_CIP/st190241/dl-lab-24w-team03/diabetic_retinopathy/visualization/grad_cam_image.jpg'
-grad_cam_visualization.path_to_save_grad_cam_image = '/home/RUS_CIP/st189939/dl-lab-24w-team03/diabetic_retinopathy/visualization/grad_cam_image.jpg'
->>>>>>> REMOVED_KEY

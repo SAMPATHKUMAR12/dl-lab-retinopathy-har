@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Input pipeline
 load.name = 'hapt'
 load.raw_data_dir = "/home/data/HAPT_dataset/RawData"
@@ -31,28 +30,3 @@ visualize_experiment.exp_id = 46
 visualize_experiment.output_path = "/home/RUS_CIP/st190241/dl-lab-24w-team03/human_activity_recognition/visualization/plot.jpg"
 visualize_experiment.activity_names = ["DOING_NOTHING","WALKING", "WALKING_UPSTAIRS", "WALKING_DOWNSTAIRS", "SITTING", "STANDING", "LAYING", "STAND_TO_SIT", "SIT_TO_STAND", "SIT_TO_LIE", "LIE_TO_SIT",  "STAND_TO_LIE",  "LIE_TO_STAND"]
 plot_sequence.colors_for_activities   = [ "#ffffff",   "#ff0000",   "#ffa500",  "#ffd700", "#90ee90",  "#00FF00",   "#00FFFF",   "#0000ff",  "#0000FF",  "#4b0082",  "#808080",  "#ff1493",  "#ff6347"  ]
-=======
-# Architectures
-
-
-# Layers
-
-
-# Training
-Trainer.total_steps = 1e5
-Trainer.log_interval = 1e4
-Trainer.ckpt_interval = 1e4
-Trainer.learning_rate=0.001
-
-
-# Input pipeline
-load.name = 'hapt'
-
-load.raw_data_dir = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\HAPT_dataset\RawData'
-load.labels_file_path = r'C:\Users\Sowmya\OneDrive\Desktop\DL Lab\HAPT_dataset\RawData\labels.txt'
-
-#load.raw_data_dir = '/home/data/HAPT_dataset/RawData'
-#load.labels_file_path='/home/data/HAPT_dataset/RawData/labels.txt'
-load.sequence_length=100
-
->>>>>>> REMOVED_KEY
