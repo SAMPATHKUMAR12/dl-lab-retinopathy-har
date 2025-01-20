@@ -1,4 +1,3 @@
-import tensorflow as tf
 import gin
 import logging
 from absl import app, flags
@@ -10,7 +9,8 @@ from models.architectures import  lstm_model
 from visualization.test_sequence_plot import visualize_experiment
 
 FLAGS = flags.FLAGS
-flags.DEFINE_boolean('train', False, 'Specify whether to train or evaluate a model.')
+flags.DEFINE_boolean('train', True, 'Specify whether to train or evaluate a model.')
+flags.DEFINE_string('checkpoint_dir', None, 'checkpoint folder path')
 
 def main(argv):
 
@@ -24,6 +24,8 @@ def main(argv):
     gin.parse_config_files_and_bindings(['configs/config.gin'], [])
 
     utils_params.save_config(run_paths['path_gin'], gin.config_str())
+
+    checkpoint_dir = FLAGS.checkpoint_dir
 
     # setup pipeline
     ds_train, ds_val, ds_test, ds_info = datasets.load()
@@ -42,7 +44,8 @@ def main(argv):
         evaluate(model,
                  ds_test,
                  ds_info,
-                 run_paths)
+                 run_paths,
+                 checkpoint_dir)
         
         # Visualize the result for a whole sequence from the test set.
         visualize_experiment()

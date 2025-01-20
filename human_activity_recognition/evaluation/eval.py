@@ -37,8 +37,14 @@ def evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir):
         predictions = model(images, training=False)  
         preds = tf.argmax(predictions, axis=1).numpy()
         labels = labels.numpy()  
-        all_preds.extend(preds)
-        all_labels.extend(labels)
+ 
+        # Filter out predictions and labels where labels are zero
+        mask = labels != 0
+        filtered_preds = preds[mask]
+        filtered_labels = labels[mask]
+
+        all_preds.extend(filtered_preds)
+        all_labels.extend(filtered_labels)
 
     # Calculate accuracy
     accuracy = accuracy_score(all_labels, all_preds)

@@ -48,22 +48,32 @@ class Trainer(object):
             # training=True is only needed if there are layers with different
             # behavior during training versus inference (e.g. Dropout).
             predictions = self.model(images, training=True)
-            loss = self.loss_object(labels, predictions)
+
+            # Mask labels where label == 0 to exclude them from loss computation
+            mask = tf.not_equal(labels, 0)
+            masked_labels = tf.boolean_mask(labels, mask)
+            masked_predictions = tf.boolean_mask(predictions, mask)
+
+            loss = self.loss_object(masked_labels, masked_predictions)
         gradients = tape.gradient(loss, self.model.trainable_variables)
         self.optimizer.apply_gradients(zip(gradients, self.model.trainable_variables))
 
         self.train_loss(loss)
-        self.train_accuracy(labels, predictions)
+        if tf.size(masked_labels) > 0:  # Update accuracy only if there are non-zero labels
+            self.train_accuracy(masked_labels, masked_predictions)
 
     @tf.function
     def val_step(self, images, labels):
-        # training=False is only needed if there are layers with different
-        # behavior during training versus inference (e.g. Dropout).
         predictions = self.model(images, training=False)
-        t_loss = self.loss_object(labels, predictions)
-
+        
+        mask = tf.not_equal(labels, 0)
+        masked_labels = tf.boolean_mask(labels, mask)
+        masked_predictions = tf.boolean_mask(predictions, mask)
+        
+        t_loss = self.loss_object(masked_labels, masked_predictions)
         self.val_loss(t_loss)
-        self.val_accuracy(labels, predictions)
+        if tf.size(masked_labels) > 0:
+            self.val_accuracy(masked_labels, masked_predictions)
 
     def train(self):
         for idx, (images, labels) in enumerate(self.ds_train):

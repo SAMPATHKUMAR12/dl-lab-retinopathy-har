@@ -6,7 +6,7 @@ import logging
 from input_pipeline.preprocessing import normalize_data
 
 @gin.configurable
-def load(name, raw_data_dir, labels_file_path, window_length, window_shift, num_classes, train_users, val_users, test_users, input_shape, class_labels):
+def load(name, raw_data_dir, labels_file_path, window_length, window_shift, train_users, val_users, test_users):
     if name == "hapt":
         logging.info(f"Preparing dataset {name}...")
 
@@ -79,14 +79,20 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, num_
         test_dataset = tf.data.Dataset.from_tensor_slices((test_windows, test_window_labels))
 
 
+        #print statments about datset info
         print(f"Min label: {test_window_labels.min()}, Max label: {test_window_labels.max()}")
+        class_labels = np.unique(test_window_labels)
+        print(class_labels)
+        num_classes = len(class_labels)
+        print(num_classes)
         unique, counts = np.unique(test_window_labels, return_counts=True)
         print(dict(zip(unique, counts)))
+
 
         # ds_info dict
         ds_info = create_ds_info(
             num_classes = num_classes,
-            input_shape = input_shape,
+            input_shape = (window_length, 6),
             class_labels = class_labels
         )
         print(ds_info)
