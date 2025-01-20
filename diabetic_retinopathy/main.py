@@ -1,3 +1,6 @@
+import os
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+
 import tensorflow as tf
 import gin
 import logging
@@ -9,8 +12,9 @@ from utils import utils_params, utils_misc
 from models.architectures import vgg16_model
 from visualization.gradcam import GradCam
 
+
 FLAGS = flags.FLAGS
-flags.DEFINE_boolean("train", False, "Specify whether to train or evaluate a model.")
+flags.DEFINE_boolean("train", True, "Specify whether to train or evaluate a model.")
 flags.DEFINE_string("checkpoint_dir", None, "checkpoint folder path")
 
 
@@ -24,6 +28,8 @@ def main(argv):
     # gin-config
     gin.parse_config_files_and_bindings(["configs/config.gin"], [])
     utils_params.save_config(run_paths["path_gin"], gin.config_str())
+
+    checkpoint_dir = FLAGS.checkpoint_dir
 
     # setup pipeline
     ds_train, ds_val, ds_test, ds_info = datasets.load()
