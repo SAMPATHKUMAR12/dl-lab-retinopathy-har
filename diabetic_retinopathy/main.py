@@ -1,12 +1,4 @@
-import os
-
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
-import warnings
-
-warnings.filterwarnings("ignore", category=UserWarning, module="tensorflow")
 import tensorflow as tf
-
-tf.config.run_functions_eagerly(True)
 import gin
 import logging
 from absl import app, flags
@@ -16,8 +8,6 @@ from input_pipeline import datasets
 from utils import utils_params, utils_misc
 from models.architectures import vgg16_model
 from visualization.gradcam import GradCam
-import matplotlib.pyplot as plt
-import numpy as np
 
 FLAGS = flags.FLAGS
 flags.DEFINE_boolean("train", False, "Specify whether to train or evaluate a model.")
