@@ -28,7 +28,6 @@ class Trainer(object):
         self.ckpt_interval = ckpt_interval
 
         # Checkpoint Manager
-        # ...
         self.checkpoint_path = run_paths["path_ckpts_train"]
         self.checkpoint = tf.train.Checkpoint(step=tf.Variable(1),
                                               optimizer=self.optimizer, model=self.model)
@@ -88,9 +87,6 @@ class Trainer(object):
                                              self.val_loss.result(),
                                              self.val_accuracy.result() * 100))
                 
-                # Write summary to tensorboard
-                # ...
-
                 # Reset train metrics
                 self.train_loss.reset_states()
                 self.train_accuracy.reset_states()
@@ -100,12 +96,10 @@ class Trainer(object):
             if int(self.checkpoint.step) % self.ckpt_interval == 0:
                 logging.info(f'Saving checkpoint to {self.run_paths["path_ckpts_train"]}.')
                 # Save checkpoint
-                # ...
                 self.checkpoint_manager.save()
 
             if int(self.checkpoint.step) % self.total_steps == 0:
                 logging.info(f'Finished training after {int(self.checkpoint.step)} steps.')
                 # Save final checkpoint
-                # ...
                 self.checkpoint_manager.save()
                 return self.val_accuracy.result().numpy()
