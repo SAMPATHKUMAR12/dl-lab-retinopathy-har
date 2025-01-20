@@ -1,15 +1,7 @@
 import os
-
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
-import warnings
-
-warnings.filterwarnings("ignore", category=UserWarning, module="tensorflow")
-
 import tensorflow as tf
-
-tf.config.run_functions_eagerly(True)
-
 import gin
 import logging
 from absl import app, flags
