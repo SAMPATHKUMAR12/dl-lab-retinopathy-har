@@ -17,7 +17,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 FLAGS = flags.FLAGS
+<<<<<<< HEAD
+flags.DEFINE_boolean('train', False, 'Specify whether to train or evaluate a model.')
+flags.DEFINE_string('checkpoint_dir', None, 'checkpoint folder path')
+=======
 flags.DEFINE_boolean('train', True, 'Specify whether to train or evaluate a model.')
+>>>>>>> REMOVED_KEY
 
 def main(argv):
 
@@ -45,7 +50,12 @@ def main(argv):
         evaluate(model,
                  ds_test,
                  ds_info,
+<<<<<<< HEAD
+                 run_paths,
+                 checkpoint_dir)
+=======
                  run_paths)
+>>>>>>> REMOVED_KEY
 
         grad_cam_visualization(model)
 

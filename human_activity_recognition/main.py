@@ -17,15 +17,12 @@ from train import Trainer
 from evaluation.eval import evaluate
 from input_pipeline import datasets
 from utils import utils_params, utils_misc
-from models.architectures import lstm_model
-
-# from visualization.gradcam import GradCam
-import matplotlib.pyplot as plt
-import numpy as np
+from models.architectures import  lstm_model
+from visualization.test_sequence_plot import visualize_experiment
 
 FLAGS = flags.FLAGS
-flags.DEFINE_boolean("train", True, "Specify whether to train or evaluate a model.")
-
+flags.DEFINE_boolean('train', True, 'Specify whether to train or evaluate a model.')
+flags.DEFINE_string('checkpoint_dir', None, 'checkpoint folder path')
 
 def main(argv):
 
@@ -33,20 +30,22 @@ def main(argv):
     run_paths = utils_params.gen_run_folder()
 
     # set loggers
-    utils_misc.set_loggers(run_paths["path_logs_train"], logging.INFO)
+    utils_misc.set_loggers(run_paths['path_logs_train'], logging.INFO)
 
     # gin-config
-    gin.parse_config_files_and_bindings(["configs/config.gin"], [])
+    gin.parse_config_files_and_bindings(['configs/config.gin'], [])
 
-    utils_params.save_config(run_paths["path_gin"], gin.config_str())
+    utils_params.save_config(run_paths['path_gin'], gin.config_str())
 
-    # checkpoint = r""
+    checkpoint_dir = FLAGS.checkpoint_dir
 
     # setup pipeline
-    ds_train, ds_val, ds_test = datasets.load()
+    ds_train, ds_val, ds_test, ds_info = datasets.load()
+
+    # print(1/0)
 
     # model
-    model = lstm_model(input_shape=(100, 6), sequence_length=100, n_classes=12)
+    model = lstm_model(input_shape=ds_info['input_shape'], n_classes=ds_info['num_classes'])
     model.summary()
 
     if FLAGS.train:
@@ -54,8 +53,17 @@ def main(argv):
         for _ in trainer.train():
             continue
     else:
-        evaluate(model, checkpoint, ds_test, run_paths)
-
+        evaluate(model,
+                 ds_test,
+                 ds_info,
+                 run_paths,
+                 checkpoint_dir)
+        
+        # Visualize the result for a whole sequence from the test set.
+        visualize_experiment()
 
 if __name__ == "__main__":
     app.run(main)
+
+
+

@@ -153,3 +153,14 @@ def oversample(dataset, target_class_counts):
     # Combine datasets and shuffle
     balanced_dataset = class_0_oversampled.concatenate(class_1_oversampled)
     return balanced_dataset.shuffle(400)
+
+
+
+# # Define your augmentation function (e.g., random flip, rotation)
+# def augment_fn(image):
+#     image = tf.image.random_flip_left_right(image)
+#     image = tf.image.random_brightness(image, max_delta=0.1)
+#     image = tf.image.random_contrast(image, lower=0.9, upper=1.1)
+#     return image
+
+
