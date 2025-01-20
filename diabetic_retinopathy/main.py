@@ -18,6 +18,7 @@ import numpy as np
 
 FLAGS = flags.FLAGS
 flags.DEFINE_boolean('train', False, 'Specify whether to train or evaluate a model.')
+flags.DEFINE_string('checkpoint_dir', None, 'checkpoint folder path')
 
 def main(argv):
 
@@ -45,7 +46,8 @@ def main(argv):
         evaluate(model,
                  ds_test,
                  ds_info,
-                 run_paths)
+                 run_paths,
+                 checkpoint_dir)
 
         grad_cam_visualization(model)
 

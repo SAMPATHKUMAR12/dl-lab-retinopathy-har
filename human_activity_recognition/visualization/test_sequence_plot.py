@@ -4,7 +4,8 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import gin
 
-def plot_sequence(data, labels, activity_names, sequence_length, output_path):
+@gin.configurable
+def plot_sequence(data, labels, activity_names, sequence_length, output_path, colors_for_activities):
     """
     Visualize the accelerometer and gyroscope signals with activity labels.
 
@@ -18,27 +19,11 @@ def plot_sequence(data, labels, activity_names, sequence_length, output_path):
     print(time_steps)
 
     # Split the data into accelerometer and gyroscope signals
-    acc_signals = data[:, :3]  # First 3 columns are accelerometer
-    gyro_signals = data[:, 3:]  # Last 3 columns are gyroscope
+    acc_signals = data[:, :3] 
+    gyro_signals = data[:, 3:]
 
-    # Define a custom set of dark colors for activities
-    dark_colors   = [
-    "#ffffff",  # DOING_NOTHING (White)
-    "#ff0000",  # WALKING (Red)
-    "#ffa500",  # WALKING_UPSTAIRS (Orange)
-    "#ffd700",  # WALKING_DOWNSTAIRS (Dark Yellow)
-    "#90ee90",  # SITTING (Light Green)
-    "#00FF00",  # STANDING (Dark Green)
-    "#00FFFF",  # LAYING (Light Blue)
-    "#0000ff",  # STAND_TO_SIT (Blue)
-    "#0000FF",  # SIT_TO_STAND (Very Dark Blue)
-    "#4b0082",  # SIT_TO_LIE (Dark Purple)
-    "#808080",  # LIE_TO_SIT (Light Purple)
-    "#ff1493",  # STAND_TO_LIE (Dark Pink)
-    "#ff6347"   # LIE_TO_STAND (Light Red)
-]
 
-    activity_colors = {i: dark_colors[i % len(dark_colors)] for i in range(len(activity_names))}
+    activity_colors = {i: colors_for_activities[i % len(colors_for_activities)] for i in range(len(activity_names))}
 
     # # Create color map for activities
     unique_labels = np.unique(labels)
@@ -51,14 +36,14 @@ def plot_sequence(data, labels, activity_names, sequence_length, output_path):
     for i, color in enumerate(["blue", "orange", "green"]):
         ax1.plot(time_steps, acc_signals[:, i], color=color, label=f"Axis {i + 1}")
     ax1.set_title("Accelerometer")
-    ax1.set_ylabel("Acceleration (m/s^2)")
+    ax1.set_ylabel("Acceleration (m/sec^2)")
     ax1.legend(loc="upper right")
 
     # Plot gyroscope signals
     for i, color in enumerate(["blue", "orange", "green"]):
         ax2.plot(time_steps, gyro_signals[:, i], color=color, label=f"Axis {i + 1}")
     ax2.set_title("Gyroscope")
-    ax2.set_ylabel("Angular Velocity (rad/s)")
+    ax2.set_ylabel("Angular Velocity (rad/sec)")
     ax2.legend(loc="upper right")
 
     # Highlight activity segments with colored background
