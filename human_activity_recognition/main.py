@@ -1,0 +1,61 @@
+import os
+
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+
+import warnings
+
+warnings.filterwarnings("ignore", category=UserWarning, module="tensorflow")
+
+import tensorflow as tf
+
+tf.config.run_functions_eagerly(True)
+
+import gin
+import logging
+from absl import app, flags
+from train import Trainer
+from evaluation.eval import evaluate
+from input_pipeline import datasets
+from utils import utils_params, utils_misc
+from models.architectures import lstm_model
+
+# from visualization.gradcam import GradCam
+import matplotlib.pyplot as plt
+import numpy as np
+
+FLAGS = flags.FLAGS
+flags.DEFINE_boolean("train", True, "Specify whether to train or evaluate a model.")
+
+
+def main(argv):
+
+    # generate folder structures
+    run_paths = utils_params.gen_run_folder()
+
+    # set loggers
+    utils_misc.set_loggers(run_paths["path_logs_train"], logging.INFO)
+
+    # gin-config
+    gin.parse_config_files_and_bindings(["configs/config.gin"], [])
+
+    utils_params.save_config(run_paths["path_gin"], gin.config_str())
+
+    # checkpoint = r""
+
+    # setup pipeline
+    ds_train, ds_val, ds_test = datasets.load()
+
+    # model
+    model = lstm_model(input_shape=(100, 6), sequence_length=100, n_classes=12)
+    model.summary()
+
+    if FLAGS.train:
+        trainer = Trainer(model, ds_train, ds_val, run_paths)
+        for _ in trainer.train():
+            continue
+    else:
+        evaluate(model, checkpoint, ds_test, run_paths)
+
+
+if __name__ == "__main__":
+    app.run(main)
