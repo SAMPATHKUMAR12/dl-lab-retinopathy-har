@@ -33,8 +33,8 @@ def evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir):
     all_preds = []
     all_labels = []
 
-    for images, labels in ds_test:
-        predictions = model(images, training=False)  
+    for data, labels in ds_test:
+        predictions = model(data, training=False)  
         preds = tf.argmax(predictions, axis=1).numpy()
         labels = labels.numpy()  
  
