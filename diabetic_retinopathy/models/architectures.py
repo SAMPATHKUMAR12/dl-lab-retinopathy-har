@@ -10,9 +10,9 @@ from tensorflow.keras import layers, models
 @gin.configurable
 def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
     inputs = tf.keras.Input(input_shape)
-    base_model = tf.keras.applications.vgg16.VGG16(include_top=False,
-                                                   weights='imagenet',
-                                                   input_tensor=inputs)
+    base_model = tf.keras.applications.vgg16.VGG16(
+        include_top=False, weights="imagenet", input_tensor=inputs
+    )
     base_model.trainable = False
 
     out = tf.keras.layers.GlobalAveragePooling2D()(base_model.output)
@@ -21,10 +21,9 @@ def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
     outputs = tf.keras.layers.Dense(n_classes)(out)
 
     model = tf.keras.Model(inputs=base_model.input, outputs=outputs)
-    model._name = 'modified_vgg16'
+    model._name = "vgg16"
 
     return model
-
 
 
 # # 66
@@ -44,7 +43,7 @@ def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
 #         layers.Flatten(),
 #         layers.Dense(128, activation='relu', kernel_regularizer=regularizers.l2(0.01)),
 #         layers.Dropout(0.5),
-#         # layers.Dense(1, activation='sigmoid')  
+#         # layers.Dense(1, activation='sigmoid')
 #         layers.Dense(2)  # 2 classes for DR severity
 #     ])
 

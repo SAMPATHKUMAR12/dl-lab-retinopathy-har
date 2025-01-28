@@ -1,4 +1,5 @@
 import os
+
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
 import tensorflow as tf
@@ -10,7 +11,7 @@ from evaluation.eval import evaluate
 from input_pipeline import datasets
 from utils import utils_params, utils_misc
 from models.architectures import vgg16_model
-from visualization.gradcam import GradCam
+from visualization.gradcam import grad_cam_visualization
 
 
 FLAGS = flags.FLAGS
@@ -47,30 +48,8 @@ def main(argv):
     else:
         evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir)
 
+        # Grad Cam Visualisation
         grad_cam_visualization(model)
-
-
-# Grad CAM Visualization
-@gin.configurable
-def grad_cam_visualization(
-    model, test_image_path_for_grad_cam_visualization, path_to_save_grad_cam_image
-):
-    # Retrieve the last Conv2D layer
-    last_conv_layer = None
-    for layer in reversed(model.layers):
-        if isinstance(layer, tf.keras.layers.Conv2D):
-            last_conv_layer = layer
-            break
-    last_conv_layer = last_conv_layer.name
-    # perform grad cam on the model
-    grad_cam = GradCam(model)
-    img_array = grad_cam.get_img_array(test_image_path_for_grad_cam_visualization)
-    heatmap = grad_cam.make_gradcam_heatmap(img_array, last_conv_layer)
-    # save grad cam result
-    grad_cam.save_gradcam(
-        test_image_path_for_grad_cam_visualization, heatmap, path_to_save_grad_cam_image
-    )
-    logging.info(f"Saving grad cam image at {path_to_save_grad_cam_image}")
 
 
 if __name__ == "__main__":
