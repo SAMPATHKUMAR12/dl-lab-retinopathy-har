@@ -16,8 +16,8 @@ from visualization.gradcam import grad_cam_visualization
 FLAGS = flags.FLAGS
 flags.DEFINE_string("model_type", "custom", "Specify (custom) or (vgg16) model.")
 flags.DEFINE_boolean("train", True, "Specify whether to train or evaluate a model.")
-flags.DEFINE_string("checkpoint_dir", None, "checkpoint folder path.")
-flags.DEFINE_string("path_model_id", '', "To continue the interupted run of the training.")
+flags.DEFINE_string("checkpoint_dir", None, "checkpoint folder path, need for evaluation.")
+flags.DEFINE_string("path_model_id", '', "To continue the interrupted run of the training.")
 flags.DEFINE_string("wandb_key", None, "for Weights and Biases (wandb).")
 
 def main(argv):

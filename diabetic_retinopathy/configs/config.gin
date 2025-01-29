@@ -14,7 +14,8 @@ Trainer.total_steps = 100000
 Trainer.log_interval = 10000
 Trainer.ckpt_interval = 10000
 Trainer.learning_rate = 0.001
-Trainer.wandb_key = "REMOVED_KEY"
+Trainer.wandb_key = "REMOVED_KEY" #st189939
+Trainer.wandb_key = "REMOVED_KEY" #st190241
 Trainer.batch_size = 32
 
 # Evalation
