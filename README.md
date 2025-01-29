@@ -10,13 +10,12 @@ In this project, we aim to classify diabetic retinopathy images as either refera
 ## How to run the code
 
 ### 1. Train the model
-To train the model, use the main.py script and specify the model type. The available options are:
-#### a) **Custom model(Default model)**
-By default, the model is set to custom model and training. If you just run the below code, it is sufficient.
+#### a) **Custom model (Default model)**
+By default, the model is set to `custom` model and `training`. If you just run the below code, it is sufficient.
 ```
 python main.py 
 ```
-OR 
+OR,  
 You can also explicitly provide arguments through command line as below. And to track the progress of the model training provide your weights and biases (wandb tool) API key.  
 
 ``` 
@@ -33,9 +32,9 @@ python main.py --model_type=vgg16 --train=True --wandb_key=<Your wandb API Key>
 #### To continue the interrupted training
 At times when the training gets interrupted due to some issue, then we can resume the training from where it stopped and continue until all the steps are done. To do that execute the below code:
 
-´´´
+```
 python main.py --train=True --path_model_id=< Path of the experiment folder which got interrupted>
-´´´
+```
 
 
 
@@ -43,9 +42,10 @@ python main.py --train=True --path_model_id=< Path of the experiment folder whic
 
 ### 2. Evaluate the model 
 To evaluate the model performance,the train argument has to be changed to False and provide the checkpoints directory path as below:
-´´´ 
+
+```
 python main.py --train=False --checkpoint_dir=< Provide checkpoint directory path here>
-´´´
+```
 
 
 # Results
