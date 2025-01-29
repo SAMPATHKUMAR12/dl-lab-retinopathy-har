@@ -15,33 +15,33 @@ By default, the model is set to `custom` model and `training`. If you just run t
 ```
 python main.py 
 ```
-OR,  
-You can also explicitly provide arguments through command line as below. And to track the progress of the model training provide your weights and biases (wandb tool) API key.  
+
+You can also explicitly provide arguments through command line as below.
 
 ``` 
 python main.py --model_type=custom --train=True --wandb_key=<Your wandb API Key>
 ```
 
 #### b) **VGG16 model** 
-If you want to use VGG16 Transfer Learning model use the below code:
+If you want to use `VGG16` Transfer Learning model use the below code:
 
 ```
-python main.py --model_type=vgg16 --train=True --wandb_key=<Your wandb API Key>
+python main.py --model_type=vgg16
 ```
 
 #### To continue the interrupted training
-At times when the training gets interrupted due to some issue, then we can resume the training from where it stopped and continue until all the steps are done. To do that execute the below code:
+To resume the training incase of interruption, execute the below code to complete the training:
 
 ```
-python main.py --train=True --path_model_id=< Path of the experiment folder which got interrupted>
+python main.py --path_model_id=< Path of the experiment folder which got interrupted>
 ```
 
 
 
-### After the training is completed the checkpoints are saved. 
+After the training is completed the checkpoints are saved. 
 
 ### 2. Evaluate the model 
-To evaluate the model performance,the train argument has to be changed to False and provide the checkpoints directory path as below:
+To evaluate the model performance ,set `train` argument to `False` and provide the `checkpoints` directory path as below:
 
 ```
 python main.py --train=False --checkpoint_dir=< Provide checkpoint directory path here>
