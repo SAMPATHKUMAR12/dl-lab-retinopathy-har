@@ -32,11 +32,3 @@ def lstm_model(input_shape, n_classes, dropout_rate):
     
 
 
-# @gin.configurable
-# def lstm_model(input_shape, n_classes):
-#     model = Sequential([
-#         LSTM(64, input_shape=input_shape, return_sequences=False),
-#         Dense(32, activation='relu'),
-#         Dense(n_classes)
-#     ])
-#     return model

@@ -43,11 +43,11 @@ class Trainer(object):
             print("Initializing from scratch.")
 
     @tf.function
-    def train_step(self, images, labels):
+    def train_step(self, data, labels):
         with tf.GradientTape() as tape:
             # training=True is only needed if there are layers with different
             # behavior during training versus inference (e.g. Dropout).
-            predictions = self.model(images, training=True)
+            predictions = self.model(data, training=True)
 
             # Mask labels where label == 0 to exclude them from loss computation
             mask = tf.not_equal(labels, 0)
@@ -63,8 +63,8 @@ class Trainer(object):
             self.train_accuracy(masked_labels, masked_predictions)
 
     @tf.function
-    def val_step(self, images, labels):
-        predictions = self.model(images, training=False)
+    def val_step(self, data, labels):
+        predictions = self.model(data, training=False)
         
         mask = tf.not_equal(labels, 0)
         masked_labels = tf.boolean_mask(labels, mask)
@@ -76,21 +76,19 @@ class Trainer(object):
             self.val_accuracy(masked_labels, masked_predictions)
 
     def train(self):
-        for idx, (images, labels) in enumerate(self.ds_train):
-            print("i am in for ")
+        for idx, (data, labels) in enumerate(self.ds_train):
 
             self.checkpoint.step.assign_add(1)
-            self.train_step(images, labels)
+            self.train_step(data, labels)
 
             if int(self.checkpoint.step) % self.log_interval == 0:
-                print("in if ")
-
+                
                 # Reset test metrics
                 self.val_loss.reset_states()
                 self.val_accuracy.reset_states()
 
-                for val_images, val_labels in self.ds_val:
-                    self.val_step(val_images, val_labels)
+                for val_data, val_labels in self.ds_val:
+                    self.val_step(val_data, val_labels)
 
                 template = 'Step {}, Loss: {}, Accuracy: {}, Validation Loss: {}, Validation Accuracy: {}'
                 logging.info(template.format(int(self.checkpoint.step),

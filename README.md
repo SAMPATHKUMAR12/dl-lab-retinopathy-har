@@ -29,7 +29,6 @@ If you want to use the `VGG16` transfer learning model, run the following comman
 python main.py --model_type=vgg16
 ```
 
-#### To continue the interrupted training
 To resume training in case of an interruption, run the following command to continue from the last checkpoint:
 
 ```
