@@ -19,12 +19,13 @@ class Trainer(object):
         ds_val,
         ds_info,
         run_paths,
+        wandb_key,
         total_steps,
         log_interval,
         ckpt_interval,
         learning_rate,
         batch_size,
-        wandb_key,
+        
     ):
         self.model = model
         self.ds_train = ds_train

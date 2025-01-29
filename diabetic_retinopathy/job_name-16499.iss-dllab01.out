@@ -1,0 +1,17 @@
+2025-01-29 15:21:42.397715: E tensorflow/compiler/xla/stream_executor/cuda/cuda_dnn.cc:9342] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2025-01-29 15:21:42.397777: E tensorflow/compiler/xla/stream_executor/cuda/cuda_fft.cc:609] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2025-01-29 15:21:42.400049: E tensorflow/compiler/xla/stream_executor/cuda/cuda_blas.cc:1518] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+I0129 15:21:46.985706 129198212297280 datasets.py:21] Preparing dataset idrid...
+W0129 15:22:29.134339 129198212297280 image.py:705] Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [0.0..1.0000001].
+wandb: Using wandb-core as the SDK backend.  Please refer to https://wandb.me/wandb-core for more information.
+wandb: Currently logged in as: sowmyakrishna1107 (sowmyakrishna1107-university-of-stuttgart). Use `wandb login --relogin` to force relogin
+wandb: Appending key for api.wandb.ai to your netrc file: /home/RUS_CIP/st189939/.netrc
+wandb: Tracking run with wandb version 0.19.0
+wandb: Run data is saved locally in /home/RUS_CIP/st189939/dl-lab-24w-team03/diabetic_retinopathy/wandb/run-20250129_152232-jy556n68
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run daily-fire-9
+wandb: ⭐️ View project at https://wandb.ai/sowmyakrishna1107-university-of-stuttgart/idrid-test
+wandb: 🚀 View run at https://wandb.ai/sowmyakrishna1107-university-of-stuttgart/idrid-test/runs/jy556n68
+I0129 15:33:55.314517 129198212297280 train.py:126] Step 10000, Loss: 0.6254107356071472, Accuracy: 65.2243881225586, Validation Loss: 0.0, Validation Accuracy: 0.0
+I0129 15:33:55.317446 129198212297280 train.py:154] Saving checkpoint to /home/RUS_CIP/st189939/dl-lab-24w-team03/experiments/run_2025-01-29T15-21-46-982051/ckpts/custom_model.
+slurmstepd: error: *** JOB 16499 ON iss-dllab01 CANCELLED AT 2025-01-29T15:39:20 ***

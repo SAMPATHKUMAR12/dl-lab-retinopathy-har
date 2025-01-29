@@ -6,6 +6,45 @@ from tensorflow.keras import regularizers
 from tensorflow.keras import layers, models
 
 
+#84
+@gin.configurable
+def custom_model(input_shape, n_classes, kernel_size, dropout_rate, dense_units, regularization):
+
+    model = models.Sequential([
+        layers.Conv2D(32, kernel_size, activation='relu', padding='same',
+                      kernel_regularizer=regularizers.l2(regularization), input_shape=input_shape),
+        layers.BatchNormalization(),
+        layers.Conv2D(32, kernel_size, activation='relu', padding='same',
+                      kernel_regularizer=regularizers.l2(regularization)),
+        layers.MaxPooling2D((2, 2)),
+
+        layers.Conv2D(64, kernel_size, activation='relu', padding='same',
+                      kernel_regularizer=regularizers.l2(regularization)),
+        layers.BatchNormalization(),
+        layers.Conv2D(64, kernel_size, activation='relu', padding='same',
+                      kernel_regularizer=regularizers.l2(regularization)),
+        layers.MaxPooling2D((2, 2)),
+
+        layers.Conv2D(128, kernel_size, activation='relu', padding='same',
+                      kernel_regularizer=regularizers.l2(regularization)),
+        layers.BatchNormalization(),
+        layers.Conv2D(128, kernel_size, activation='relu', padding='same',
+                      kernel_regularizer=regularizers.l2(regularization)),
+        layers.MaxPooling2D((2, 2)),
+
+        layers.GlobalAveragePooling2D(),
+        layers.Dense(dense_units, activation='relu', kernel_regularizer=regularizers.l2(regularization)),
+        layers.Dropout(dropout_rate),
+
+        layers.Dense(n_classes)
+    ])
+
+    model._name = 'custom_model'
+    return model
+
+
+
+
 # 79%
 @gin.configurable
 def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
@@ -25,26 +64,3 @@ def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
 
     return model
 
-
-# # 66
-# @gin.configurable
-# def vgg_like(input_shape, n_classes, base_filters, n_blocks, dense_units, dropout_rate):
-
-#     model = models.Sequential([
-#         layers.Conv2D(32, (3, 3), activation='relu', input_shape=input_shape, padding='same',
-#                             kernel_regularizer=regularizers.l2(0.01)),
-#         layers.MaxPooling2D((2, 2)),
-#         layers.Conv2D(64, (3, 3), activation='relu', padding='same', kernel_regularizer=regularizers.l2(0.01)),
-#         layers.BatchNormalization(),
-#         layers.MaxPooling2D((2, 2)),
-#         layers.Conv2D(128, (3, 3), activation='relu', padding='same', kernel_regularizer=regularizers.l2(0.01)),
-#         # layers.BatchNormalization(),
-#         layers.MaxPooling2D((2, 2)),
-#         layers.Flatten(),
-#         layers.Dense(128, activation='relu', kernel_regularizer=regularizers.l2(0.01)),
-#         layers.Dropout(0.5),
-#         # layers.Dense(1, activation='sigmoid')
-#         layers.Dense(2)  # 2 classes for DR severity
-#     ])
-
-#     return model
