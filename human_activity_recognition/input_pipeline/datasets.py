@@ -13,8 +13,6 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
         # Load labels
         labels = np.loadtxt(labels_file_path, dtype=int)
 
-
-
         # load and map sensor data per experiment
         def load_experiment_data(exp_id, user_id):
             acc_file = f"acc_exp{exp_id:02d}_user{user_id:02d}.txt"

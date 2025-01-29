@@ -2,8 +2,60 @@
 - Sowmya Krishna (st189939)
 - Sampathkumar Dhulappa Itagi (st190241)
 
-# How to run the code
+
+# 1 Diabetic Retinopathy Detection
+This project classifies diabetic retinopathy images as referable (1) or non-referable (0) using the IDRID dataset. We implemented a custom CNN model and explored VGG16 transfer learning for better performance.
+
+## How to run the code
+
+### 1. Model Training
+a) **Custom model**
+By default, the program selects the `custom` model and starts `training` automatically. Simply running the command below is sufficient:
+
+```
+python main.py 
+```
+
+You can also explicitly specify the arguments in the command line as shown below:
+
+``` 
+python main.py --model_type=custom --train=True --wandb_key=<Your wandb API Key>
+```
+
+b) **VGG16 model** 
+If you want to use the `VGG16` transfer learning model, run the following command:
+
+```
+python main.py --model_type=vgg16
+```
+
+To resume training in case of an interruption, run the following command to continue from the last checkpoint:
+
+```
+python main.py --path_model_id=< Path of the experiment folder which got interrupted>
+```
+
+After training is completed, the checkpoints are saved for future evaluation or resuming training.
+
+### 2. Model Evaluation 
+To evaluate the model's performance, set the `train` argument to `False` and provide the path to the `checkpoint` directory as shown below:
+
+```
+python main.py --train=False --checkpoint_dir=< Provide checkpoint directory path here>
+```
+
+
+# Results
 to do
+
+
+
+
+# 2 Human Activity Recognition 
+
+## How to run the code
+
+
 
 # Results
 to do

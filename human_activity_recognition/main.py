@@ -28,18 +28,19 @@ def main(argv):
     gin.parse_config_files_and_bindings(['configs/config.gin'], [])
 
     utils_params.save_config(run_paths['path_gin'], gin.config_str())
-
+    
+    #checkpoint folder path
     checkpoint_dir = FLAGS.checkpoint_dir
 
-    # setup pipeline
+    # input pipeline
     ds_train, ds_val, ds_test, ds_info = datasets.load()
 
-    # print(1/0)
 
     # model
     model = lstm_model(input_shape=ds_info['input_shape'], n_classes=ds_info['num_classes'])
     model.summary()
 
+    #train or evaluation
     if FLAGS.train:
         trainer = Trainer(model, ds_train, ds_val, run_paths)
         for _ in trainer.train():
