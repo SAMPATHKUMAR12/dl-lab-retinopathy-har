@@ -68,3 +68,5 @@ wandb: ⭐️ View project at https://wandb.ai/sowmyakrishna1107-university-of-s
 wandb: 🚀 View run at https://wandb.ai/sowmyakrishna1107-university-of-stuttgart/idrid-test/runs/utxrop2q
 I0129 16:19:05.081556 132467805561408 train.py:127] Step 10000, Loss: 0.6382797956466675, Accuracy: 63.69279098510742, Validation Loss: 0.5012325644493103, Validation Accuracy: 78.04877471923828
 I0129 16:19:05.084460 132467805561408 train.py:155] Saving checkpoint to /home/RUS_CIP/st189939/dl-lab-24w-team03/experiments/run_2025-01-29T16-06-59-045291/ckpts/custom_model.
+I0129 16:30:13.849837 132467805561408 train.py:127] Step 20000, Loss: 0.48942288756370544, Accuracy: 75.66104125976562, Validation Loss: 0.201826810836792, Validation Accuracy: 86.58536529541016
+I0129 16:30:13.854743 132467805561408 train.py:155] Saving checkpoint to /home/RUS_CIP/st189939/dl-lab-24w-team03/experiments/run_2025-01-29T16-06-59-045291/ckpts/custom_model.
