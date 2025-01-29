@@ -4,44 +4,42 @@
 
 
 # 1 Diabetic Retinopathy Detection
-### Project Overview
-In this project, we aim to classify diabetic retinopathy images as either referable (1) or non-referable (0). We have implemented a binary classification approach using the IDRID dataset, where classes 0 and 1 are grouped as non-referable (0), and classes 2, 3, and 4 are grouped as referable (1). For image classification, we have built a custom CNN model and also experimented with transfer learning using VGG16.
+This project classifies diabetic retinopathy images as referable (1) or non-referable (0) using the IDRID dataset. We implemented a custom CNN model and explored VGG16 transfer learning for better performance.
 
 ## How to run the code
 
-### 1. Train the model
-#### a) **Custom model (Default model)**
-By default, the model is set to `custom` model and `training`. If you just run the below code, it is sufficient.
+### 1. Model Training
+a) **Custom model**
+By default, the program selects the `custom` model and starts `training` automatically. Simply running the command below is sufficient:
+
 ```
 python main.py 
 ```
 
-You can also explicitly provide arguments through command line as below.
+You can also explicitly specify the arguments in the command line as shown below:
 
 ``` 
 python main.py --model_type=custom --train=True --wandb_key=<Your wandb API Key>
 ```
 
-#### b) **VGG16 model** 
-If you want to use `VGG16` Transfer Learning model use the below code:
+b) **VGG16 model** 
+If you want to use the `VGG16` transfer learning model, run the following command:
 
 ```
 python main.py --model_type=vgg16
 ```
 
 #### To continue the interrupted training
-To resume the training incase of interruption, execute the below code to complete the training:
+To resume training in case of an interruption, run the following command to continue from the last checkpoint:
 
 ```
 python main.py --path_model_id=< Path of the experiment folder which got interrupted>
 ```
 
+After training is completed, the checkpoints are saved for future evaluation or resuming training.
 
-
-After the training is completed the checkpoints are saved. 
-
-### 2. Evaluate the model 
-To evaluate the model performance ,set `train` argument to `False` and provide the `checkpoints` directory path as below:
+### 2. Model Evaluation 
+To evaluate the model's performance, set the `train` argument to `False` and provide the path to the `checkpoint` directory as shown below:
 
 ```
 python main.py --train=False --checkpoint_dir=< Provide checkpoint directory path here>
