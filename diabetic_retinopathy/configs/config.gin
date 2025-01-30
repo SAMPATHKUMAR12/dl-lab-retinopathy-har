@@ -38,6 +38,9 @@ prepare.caching = True
 
 #gradcam
 grad_cam_visualization.test_image_path_for_grad_cam_visualization = '/home/data/IDRID_dataset/images/test/IDRiD_015.jpg'
-#grad_cam_visualization.path_to_save_grad_cam_image = '/home/RUS_CIP/st190241/dl-lab-24w-team03/diabetic_retinopathy/visualization/grad_cam_image.jpg'
-grad_cam_visualization.path_to_save_grad_cam_image = '/home/RUS_CIP/st189939/dl-lab-24w-team03/diabetic_retinopathy/visualization/grad_cam_image.jpg'
 
+# results folder
+grad_cam_visualization.path_to_save_grad_cam_image = 'results/grad_cam_image.jpg'
+save_confusion_matrix.path_to_save_confusion_matrix = 'results/confusion_matrix.png'
+save_roc_curve.path_to_save_roc_curve = 'results/roc_curve.png'
+save_combined_metrics.path_to_save_classification_report = 'results/classification_report.png'

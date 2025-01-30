@@ -81,8 +81,11 @@ class Trainer(object):
             "architecture": "CNN",
             "dataset": "IDRID",
         }
-        wandb.login(anonymous="allow", key=self.wandb_key)
-        self.run = wandb.init(project="idrid-test", config=config)
+        if self.wandb_key != None:
+            wandb.login(anonymous="allow", key=self.wandb_key)
+            self.run = wandb.init(project="idrid-test", config=config)
+        else:
+            print("kindly provide the wandb API key")
 
     @tf.function
     def train_step(self, images, labels):
