@@ -7,12 +7,12 @@
 This project classifies diabetic retinopathy images as referable (1) or non-referable (0) using the IDRID dataset. We implemented a custom CNN model and explored VGG16 transfer learning for better performance.
 
 ## How to run the code
-
-### 1. Model Training
 first change directory to diabetic_retinopathy
 ```
 cd diabetic_retinopathy
 ```
+### 1. Model Training
+
 
 a) **Custom model**
 By default, the program selects the `custom` model and starts `training` automatically. Simply running the command below is sufficient:
