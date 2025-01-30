@@ -4,6 +4,7 @@ import matplotlib.cm as cm
 from input_pipeline.preprocessing import preprocess
 import matplotlib.pyplot as plt
 import gin
+import os
 
 
 class GradCam(object):
@@ -66,12 +67,11 @@ class GradCam(object):
         # Superimpose the heatmap on original image
         superimposed_img = jet_heatmap * alpha + img
         superimposed_img = tf.keras.preprocessing.image.array_to_img(superimposed_img)
-        # Save the superimposed image
+        # save grad cam image to results folder
         superimposed_img.save(cam_path)
 
-    # Grad CAM Visualization
 
-
+# Grad CAM Visualization
 @gin.configurable
 def grad_cam_visualization(
     model, test_image_path_for_grad_cam_visualization, path_to_save_grad_cam_image
@@ -91,4 +91,5 @@ def grad_cam_visualization(
     grad_cam.save_gradcam(
         test_image_path_for_grad_cam_visualization, heatmap, path_to_save_grad_cam_image
     )
+
     print(f"Saving grad cam image at {path_to_save_grad_cam_image}")
