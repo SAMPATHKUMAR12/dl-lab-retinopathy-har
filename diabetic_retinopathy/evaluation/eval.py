@@ -54,6 +54,7 @@ def evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir):
 
     # Classification report
     report_of_classification(all_labels, all_preds, np.array(all_probs), ds_info, run_paths)
+    print(f"Saved all results in the designated results folder.")
 
     return accuracy
 

@@ -71,7 +71,6 @@ def save_combined_metrics(report_df, metrics_df, run_paths, path_to_save_classif
         os.makedirs(directory)
     plt.savefig(path_to_save_classification_report, bbox_inches="tight", dpi=300, facecolor='white')  
     plt.close()
-    print(f"Saved classification report and metrics at: {img_path}")
 
 
 @gin.configurable

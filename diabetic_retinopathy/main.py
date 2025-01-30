@@ -58,10 +58,12 @@ def main(argv):
         for _ in trainer.train():
             continue
     else:
-        evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir)
-        
-        # Grad Cam visualization
-        grad_cam_visualization(model)
+        if checkpoint_dir != None:
+            evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir)
+            # Grad Cam visualization
+            grad_cam_visualization(model)
+        else:
+            print("Please provide the checkpoint path")
 
 
 if __name__ == "__main__":

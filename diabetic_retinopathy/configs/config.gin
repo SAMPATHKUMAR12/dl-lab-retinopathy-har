@@ -10,14 +10,14 @@ vgg16_model.dense_units = 512
 vgg16_model.dropout_rate = 0.387642
 
 # Training
-Trainer.total_steps = 100000
-Trainer.log_interval = 10000
-Trainer.ckpt_interval = 10000
+Trainer.total_steps = 1000
+Trainer.log_interval = 100
+Trainer.ckpt_interval = 100
 Trainer.learning_rate = 0.001
 Trainer.batch_size = 32
 
 #Trainer.wandb_key = "REMOVED_KEY" #st189939
-Trainer.wandb_key = "REMOVED_KEY" #st190241
+#Trainer.wandb_key = "REMOVED_KEY" #st190241
 
 
 # Input pipeline

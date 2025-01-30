@@ -91,5 +91,3 @@ def grad_cam_visualization(
     grad_cam.save_gradcam(
         test_image_path_for_grad_cam_visualization, heatmap, path_to_save_grad_cam_image
     )
-
-    print(f"Saving grad cam image at {path_to_save_grad_cam_image}")
