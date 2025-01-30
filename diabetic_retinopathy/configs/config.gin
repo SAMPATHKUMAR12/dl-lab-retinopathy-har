@@ -1,9 +1,21 @@
+# Input pipeline
+load.name = 'idrid'
+load.train_image_dir = '/home/data/IDRID_dataset/images/train'
+load.test_image_dir = '/home/data/IDRID_dataset/images/test'
+load.train_labels_path = '/home/data/IDRID_dataset/labels/train.csv'
+load.test_labels_path = '/home/data/IDRID_dataset/labels/test.csv'
+load.validation_split = 0.2
+
+preprocess.img_height=256
+preprocess.img_width=256
+prepare.batch_size = 32
+prepare.caching = True
+
 # Custom model 
-custom_model.regularization = 0.02
+custom_model.regularization = 0.01
 custom_model.dropout_rate = 0.5
 custom_model.kernel_size = (3, 3)
 custom_model.dense_units = 128
-
 
 # VGG16 model
 vgg16_model.dense_units = 512
@@ -19,24 +31,8 @@ Trainer.batch_size = 32
 #Trainer.wandb_key = "REMOVED_KEY" #st189939
 #Trainer.wandb_key = "REMOVED_KEY" #st190241
 
-
-# Input pipeline
-load.name = 'idrid'
-
-load.train_image_dir = '/home/data/IDRID_dataset/images/train'
-load.test_image_dir = '/home/data/IDRID_dataset/images/test'
-load.train_labels_path = '/home/data/IDRID_dataset/labels/train.csv'
-load.test_labels_path = '/home/data/IDRID_dataset/labels/test.csv'
-load.validation_split = 0.2
-
-preprocess.img_height=256
-preprocess.img_width=256
-prepare.batch_size = 32
-prepare.caching = True
-
 #gradcam
 grad_cam_visualization.test_image_path_for_grad_cam_visualization = '/home/data/IDRID_dataset/images/test/IDRiD_015.jpg'
-
 
 # results folder
 grad_cam_visualization.path_to_save_grad_cam_image = 'results/grad_cam_image.jpg'
