@@ -62,3 +62,5 @@ I0130 13:41:44.396303 137301187183168 train.py:130] Step 10000, Loss: 0.64624136
 I0130 13:41:44.399922 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
 I0130 13:52:52.792476 137301187183168 train.py:130] Step 20000, Loss: 0.5648788213729858, Accuracy: 71.07746887207031, Validation Loss: 0.436200350522995, Validation Accuracy: 79.26829528808594
 I0130 13:52:52.797869 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 14:04:01.463629 137301187183168 train.py:130] Step 30000, Loss: 0.4210747480392456, Accuracy: 79.47650909423828, Validation Loss: 0.20068931579589844, Validation Accuracy: 89.0243911743164
+I0130 14:04:01.471387 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
