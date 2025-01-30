@@ -1,5 +1,5 @@
 # Custom model 
-custom_model.regularization = 0.01
+custom_model.regularization = 0.02
 custom_model.dropout_rate = 0.5
 custom_model.kernel_size = (3, 3)
 custom_model.dense_units = 128
@@ -10,9 +10,9 @@ vgg16_model.dense_units = 512
 vgg16_model.dropout_rate = 0.387642
 
 # Training
-Trainer.total_steps = 1000
-Trainer.log_interval = 100
-Trainer.ckpt_interval = 100
+Trainer.total_steps = 100000
+Trainer.log_interval = 10000
+Trainer.ckpt_interval = 10000
 Trainer.learning_rate = 0.001
 Trainer.batch_size = 32
 

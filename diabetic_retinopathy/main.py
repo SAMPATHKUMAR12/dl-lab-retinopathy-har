@@ -63,7 +63,7 @@ def main(argv):
             # Grad Cam visualization
             grad_cam_visualization(model)
         else:
-            print("Please provide the checkpoint path")
+            print("Kindly provide the path to the checkpoint.")
 
 
 if __name__ == "__main__":

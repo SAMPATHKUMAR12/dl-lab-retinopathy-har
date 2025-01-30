@@ -1,8 +1,8 @@
-2025-01-30 03:17:01.460317: E tensorflow/compiler/xla/stream_executor/cuda/cuda_dnn.cc:9342] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
-2025-01-30 03:17:01.460380: E tensorflow/compiler/xla/stream_executor/cuda/cuda_fft.cc:609] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
-2025-01-30 03:17:01.460412: E tensorflow/compiler/xla/stream_executor/cuda/cuda_blas.cc:1518] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
-I0130 03:17:06.275061 137585476911680 datasets.py:21] Preparing dataset idrid...
-W0130 03:17:48.022527 137585476911680 image.py:705] Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [0.0..1.0000001].
+2025-01-30 13:29:36.217258: E tensorflow/compiler/xla/stream_executor/cuda/cuda_dnn.cc:9342] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2025-01-30 13:29:36.217325: E tensorflow/compiler/xla/stream_executor/cuda/cuda_fft.cc:609] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2025-01-30 13:29:36.218503: E tensorflow/compiler/xla/stream_executor/cuda/cuda_blas.cc:1518] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+I0130 13:29:40.815994 137301187183168 datasets.py:21] Preparing dataset idrid...
+W0130 13:30:22.445979 137301187183168 image.py:705] Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [0.0..1.0000001].
 train_dataset_size : 394
 validation_dataset_size : 82
 test_dataset_size : 103
@@ -58,7 +58,5 @@ Total params: 304674 (1.16 MB)
 Trainable params: 304226 (1.16 MB)
 Non-trainable params: 448 (1.75 KB)
 _________________________________________________________________
-Loaded checkpoint from /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/custom_train_77/ckpts/custom_model/ckpt-11
-Test Accuracy: 77.67%
-Saved all results in the designated results folder.
-Saving grad cam image at results/grad_cam_image.jpg
+I0130 13:41:44.396303 137301187183168 train.py:130] Step 10000, Loss: 0.6462413668632507, Accuracy: 62.90644836425781, Validation Loss: 0.4602503478527069, Validation Accuracy: 82.92682647705078
+I0130 13:41:44.399922 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.

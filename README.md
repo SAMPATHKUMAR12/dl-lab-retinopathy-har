@@ -9,9 +9,20 @@ This project classifies diabetic retinopathy images as referable (1) or non-refe
 ## How to run the code
 
 ### 1. Model Training
+first change directory to diabetic_retinopathy
+```
+cd diabetic_retinopathy
+```
+
 a) **Custom model**
 By default, the program selects the `custom` model and starts `training` automatically. Simply running the command below is sufficient:
 
+Running as a Batch Job
+```
+sbatch batch.sh
+```
+
+Running in Interactive Mode
 ```
 python main.py 
 ```
