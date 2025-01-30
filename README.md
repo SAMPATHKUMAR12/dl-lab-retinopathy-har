@@ -9,7 +9,8 @@ This project classifies diabetic retinopathy images as referable (1) or non-refe
 ## How to run the code
 
 ### 1. Model Training
-a) **Custom model**
+a) **Custom model**:
+
 By default, the program selects the `custom` model and starts `training` automatically. Simply running the command below is sufficient:
 
 ```
@@ -22,7 +23,8 @@ You can also explicitly specify the arguments in the command line as shown below
 python main.py --model_type=custom --train=True --wandb_key=<Your wandb API Key>
 ```
 
-b) **VGG16 model** 
+b) **VGG16 model** :
+
 If you want to use the `VGG16` transfer learning model, run the following command:
 
 ```

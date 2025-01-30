@@ -1,40 +1,106 @@
-
 import tensorflow as tf
-from sklearn.metrics import  confusion_matrix, classification_report
+from sklearn.metrics import classification_report, confusion_matrix, roc_auc_score, roc_curve
 import matplotlib.pyplot as plt
 import seaborn as sns
 import os
 import pandas as pd
+import numpy as np
+import gin
 
-
-def report_of_classification(all_labels, all_preds, ds_info, run_paths):
-    # Generate classification report
+def report_of_classification(all_labels, all_preds, all_probs, ds_info, run_paths):
+    """Generates and saves evaluation metrics including classification report, confusion matrix, and ROC curve."""
     class_labels = ds_info.get('class_labels', [0, 1])
     target_names = [str(label) for label in class_labels]
-    print("\nClassification Report:\n")
-    print(classification_report(all_labels, all_preds, target_names=target_names))
-    # Confusion matrix
-    display_confusion_matrix(all_labels, all_preds, target_names, run_paths)
-    save_evaluation_results(all_labels, all_preds, run_paths)
+
+    # Generate classification report as a DataFrame
+    report_df = pd.DataFrame(classification_report(all_labels, all_preds, target_names=target_names, output_dict=True)).transpose()
+    report_df.loc["accuracy", ["precision", "recall", "support"]] = pd.NA
+    report_df = report_df.round(2)
+
+    # Compute additional metrics
+    tn, fp, fn, tp = confusion_matrix(all_labels, all_preds).ravel()
+    metrics_df = pd.DataFrame({
+        "Metric": ["Sensitivity", "Specificity", "Balanced Accuracy"],
+        "Value": [tp / (tp + fn) if (tp + fn) > 0 else 0, 
+                  tn / (tn + fp) if (tn + fp) > 0 else 0, 
+                  (tp / (tp + fn) + tn / (tn + fp)) / 2]
+    })
+
+    # Save all visualizations
+    save_combined_metrics(report_df, metrics_df, run_paths)
+    save_confusion_matrix(all_labels, all_preds, target_names, run_paths)
+    save_roc_curve(all_labels, all_probs, run_paths)
+
+    # Save evaluation results to CSV
+    pd.DataFrame({'true_labels': all_labels, 'predicted_labels': all_preds}).to_csv(
+        os.path.join(run_paths['path_model_id'], 'evaluation_results.csv'), index=False)
 
 
-def display_confusion_matrix(all_labels, all_preds, target_names, run_paths):
-    conf_matrix = confusion_matrix(all_labels, all_preds)
-    # Visualize confusion matrix
+@gin.configurable
+def save_combined_metrics(report_df, metrics_df, run_paths, path_to_save_classification_report):
+    """Saves the classification report and additional metrics in a visually enhanced image with proper spacing."""
+    sns.set_style("whitegrid")
+    fig, axes = plt.subplots(2, 1, figsize=(9, 6))
+    colors = ["#f4f4f4", "#e8e8e8"]
+    
+    for ax, data, title in zip(axes, [report_df, metrics_df], ["Classification Report", "Additional Metrics"]):
+        ax.axis('tight')
+        ax.axis('off')
+        ax.set_title(title, fontsize=14, fontweight='bold', color="#333")
+        # Create a styled table with added cell padding
+        table = ax.table(cellText=data.round(3).values,
+                         colLabels=data.columns,
+                         rowLabels=data.index if title == "Classification Report" else None,
+                         cellLoc='center', loc='center',
+                         colColours=["#fabe93"] * len(data.columns))
+        table.auto_set_font_size(False)
+        table.set_fontsize(11)
+        table.scale(1, 2) 
+        # Apply alternating row colors for readability
+        for key, cell in table._cells.items():
+            if key[0] > 0: 
+                cell.set_facecolor(colors[key[0] % 2])
+            cell.set_edgecolor("#555")
+
+    plt.subplots_adjust(hspace=0.6)
+    img_path = os.path.join(run_paths['path_model_id'], 'classification_report_with_metrics.png')
+    plt.savefig(img_path, bbox_inches="tight", dpi=300, facecolor='white')
+    # Save the classification report to results folder
+    directory = os.path.dirname(path_to_save_classification_report)
+    if not os.path.exists(directory):
+        os.makedirs(directory)
+    plt.savefig(path_to_save_classification_report, bbox_inches="tight", dpi=300, facecolor='white')  
+    plt.close()
+
+
+@gin.configurable
+def save_confusion_matrix(all_labels, all_preds, target_names, run_paths, path_to_save_confusion_matrix):
+    """Saves the confusion matrix as an image."""
     plt.figure(figsize=(8, 6))
-    sns.heatmap(conf_matrix, annot=True, fmt='d', cmap='Blues',
+    sns.heatmap(confusion_matrix(all_labels, all_preds), annot=True, fmt='d', cmap='Blues',
                 xticklabels=target_names, yticklabels=target_names)
     plt.xlabel('Predicted Labels')
     plt.ylabel('True Labels')
     plt.title('Confusion Matrix')
-    plt.savefig(os.path.join(run_paths['path_model_id'], 'confusion_matrix.png'))
+    plt.savefig(os.path.join(run_paths['path_model_id'], 'confusion_matrix.png'), bbox_inches="tight", dpi=300)
+    # Save the confusion matrix to results folder
+    plt.savefig(path_to_save_confusion_matrix, bbox_inches="tight", dpi=300)    
+    plt.close()
 
 
-def save_evaluation_results(all_labels, all_preds, run_paths):
-    results_dir = os.path.join(run_paths['path_model_id'], 'evaluation_results.csv')
-    results_df = pd.DataFrame({
-        'true_labels': all_labels,
-        'predicted_labels': all_preds
-    })
-    results_df.to_csv(results_dir, index=False)
-    print(f"Results saved to {results_dir}")
+@gin.configurable
+def save_roc_curve(all_labels, all_probs, run_paths, path_to_save_roc_curve):
+    """Saves the ROC curve as an image."""
+    fpr, tpr, _ = roc_curve(all_labels, all_probs[:, 1])
+    auc_score = roc_auc_score(all_labels, all_probs[:, 1])
+    plt.figure(figsize=(8, 6))
+    plt.plot(fpr, tpr, label=f'ROC Curve (AUC = {auc_score:.2f})', color='#d62728', lw=2)
+    plt.plot([0, 1], [0, 1], 'k--', lw=1)  # Diagonal reference line
+    plt.xlabel('False Positive Rate')
+    plt.ylabel('True Positive Rate')
+    plt.title('ROC Curve')
+    plt.legend(loc='lower right')
+    plt.savefig(os.path.join(run_paths['path_model_id'], 'roc_curve.png'), bbox_inches="tight", dpi=300)
+    # save roc curve to results folder
+    plt.savefig(path_to_save_roc_curve, bbox_inches="tight", dpi=300)  
+    plt.close()

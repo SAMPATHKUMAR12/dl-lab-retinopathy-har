@@ -2,6 +2,7 @@ import tensorflow as tf
 from sklearn.metrics import accuracy_score
 import gin
 from evaluation.metrics import report_of_classification
+import numpy as np
 
 @gin.configurable
 def evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir):
@@ -32,20 +33,28 @@ def evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir):
     # Prepare for evaluation
     all_preds = []
     all_labels = []
+    all_probs = [] 
 
     for images, labels in ds_test:
         predictions = model(images, training=False)  
-        preds = tf.argmax(predictions, axis=1).numpy()
+        # Convert logits to probabilities
+        probs = tf.nn.softmax(predictions).numpy()  
+        # Get class predictions
+        preds = tf.argmax(probs, axis=1).numpy()  
+
         labels = labels.numpy()  
         all_preds.extend(preds)
         all_labels.extend(labels)
+        all_probs.extend(probs) 
 
     # Calculate accuracy
     accuracy = accuracy_score(all_labels, all_preds)
     accuracy_percentage = accuracy * 100 
     print(f"Test Accuracy: {accuracy_percentage:.2f}%")
 
-    # classification report
-    report_of_classification(all_labels, all_preds, ds_info, run_paths)
+    # Classification report
+    report_of_classification(all_labels, all_preds, np.array(all_probs), ds_info, run_paths)
+    print(f"Saved all results in the designated results folder.")
 
     return accuracy
+
