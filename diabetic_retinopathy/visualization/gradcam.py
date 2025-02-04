@@ -67,8 +67,9 @@ class GradCam(object):
         # Superimpose the heatmap on original image
         superimposed_img = jet_heatmap * alpha + img
         superimposed_img = tf.keras.preprocessing.image.array_to_img(superimposed_img)
-        # Save the superimposed image
+        # save grad cam image to results folder
         superimposed_img.save(cam_path)
+
 
 # Grad CAM Visualization
 @gin.configurable
@@ -90,4 +91,3 @@ def grad_cam_visualization(
     grad_cam.save_gradcam(
         test_image_path_for_grad_cam_visualization, heatmap, path_to_save_grad_cam_image
     )
-   
