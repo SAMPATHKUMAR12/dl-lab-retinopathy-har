@@ -11,7 +11,7 @@
   - [How to run the code](#how-to-run-the-code)
   - [Model Evaluation](#model-evaluation)
 
-  
+
 # 1 Diabetic Retinopathy Detection
 This project classifies diabetic retinopathy images as referable (1) or non-referable (0) using the IDRID dataset. We implemented a custom CNN model and explored VGG16 transfer learning for better performance.
 
@@ -73,16 +73,16 @@ After training is completed, the checkpoints are saved for future evaluation or 
 - After running the Model evaluation code above,the evaluation results are stored in a `results` folder.
 
 - **Classification Report** 
-![Classification Report ](diabetic_retinopathy/results/classification_report.png)
+![Classification Report ](diabetic_retinopathy/results/classification_report.png| width=200)
 
 - **Confusion Matrix**  
-  ![Confusion Matrix](diabetic_retinopathy/results/confusion_matrix.png)
+  ![Confusion Matrix](diabetic_retinopathy/results/confusion_matrix.png| width=200)
 
 - **Grad-CAM Image**  
-  ![Grad-CAM](diabetic_retinopathy/results/grad_cam_image.jpg)
+  ![Grad-CAM](diabetic_retinopathy/results/grad_cam_image.jpg| width=200)
 
 - **ROC Curve**  
-  ![ROC Curve](diabetic_retinopathy/results/roc_curve.png)
+  ![ROC Curve](diabetic_retinopathy/results/roc_curve.png| width=200)
 
 
 
