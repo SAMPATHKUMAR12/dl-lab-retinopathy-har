@@ -1,6 +1,7 @@
 # Team03
-- Sowmya Krishna (st189939)
 - Sampathkumar Dhulappa Itagi (st190241)
+- Sowmya Krishna (st189939)
+
 
 
 # 1 Diabetic Retinopathy Detection
@@ -13,9 +14,8 @@ cd diabetic_retinopathy
 ```
 ### 1. Model Training
 
-
-a) **Custom model:**
-By default, the program selects the `custom` model and starts `training` automatically. Simply running the command below is sufficient:
+    a) **Custom model:**
+    By default, the program selects the `custom` model and starts `training` automatically. Simply running the command below is sufficient:
 
 ```
 sbatch batch.sh    # Running as a Batch Job
@@ -64,9 +64,44 @@ to do
 
 
 # 2 Human Activity Recognition 
+This project classifies human activities from inertial sensors using the HAPT dataset. We implemented a custom LSTM model.
 
 ## How to run the code
+First, change the directory to `human_activity_recognition`:
+```
+cd human_activity_recognition
+```
+### 1. Model Training
 
+
+**LSTM model:**
+By default, the program selects the `lstm` model and starts `training` automatically. Simply running the command below is sufficient:
+
+```
+sbatch batch.sh    # Running as a Batch Job
+```
+
+```
+python main.py     # Running in Interactive Mode
+```
+
+You can also explicitly specify the arguments in the command line as shown below:
+
+``` 
+sbatch batch.sh  --train=True --wandb_key=<Your wandb API Key>   # Batch Job
+```
+``` 
+python main.py --train=True --wandb_key=<Your wandb API Key>    # Interactive Mode
+```
+
+After training is completed, the checkpoints are saved for future evaluation or resuming training.
+
+### 2. Model Evaluation 
+To evaluate the model's performance, set the `train` argument to `False` and provide the path to the `checkpoint` directory as shown below:
+
+```
+sbatch batch.sh --train=False --checkpoint_dir=< Provide checkpoint directory path here>
+```
 
 
 # Results
