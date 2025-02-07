@@ -58,4 +58,3 @@ def evaluate(model, ds_test, ds_info, run_paths, checkpoint_dir):
 
     return accuracy
 
-
