@@ -63,7 +63,7 @@ def plot_sequence(data, labels, activity_names, sequence_length, output_path, co
     if output_path:
         plt.savefig(output_path, dpi=300, bbox_inches="tight")
         print(f"Plot saved at: {output_path}")
-
+    
     plt.show()
 
 
