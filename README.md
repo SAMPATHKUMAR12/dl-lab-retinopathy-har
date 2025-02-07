@@ -37,26 +37,26 @@ cd diabetic_retinopathy
         ```
 
    2. **VGG16 model:**  
-      If you want to use the `VGG16` transfer learning model, run the following command:
+      - If you want to use the `VGG16` transfer learning model, run the following command:
 
-      ```
-      sbatch batch.sh --model_type=vgg16
-      ```
+        ```
+        sbatch batch.sh --model_type=vgg16
+        ```
 
    3. **To resume training:**  
-      In case of an interruption, run the following command to continue from the last checkpoint:
+      - In case of an interruption, run the following command to continue from the last checkpoint:
 
-      ```
-      sbatch batch.sh --path_model_id=< Path of the experiment folder which got interrupted>
-      ```
+        ```
+        sbatch batch.sh --path_model_id=< Path of the experiment folder which got interrupted>
+        ```
 
-      After training is completed, the checkpoints are saved for future evaluation or resuming training.
+After training is completed, the checkpoints are saved for future evaluation or resuming training.
 
 ### 2. Model Evaluation  
-To evaluate the model's performance, set the `train` argument to `False` and provide the path to the `checkpoint` directory as shown below:
-```
-sbatch batch.sh --train=False --checkpoint_dir=< Provide checkpoint directory path here>
-```
+- To evaluate the model's performance, set the `train` argument to `False` and provide the path to the `checkpoint` directory as shown below:
+  ```
+  sbatch batch.sh --train=False --checkpoint_dir=< Provide checkpoint directory path here>
+  ```
 
 
 # Results
