@@ -1,0 +1,83 @@
+2025-01-30 13:29:36.217258: E tensorflow/compiler/xla/stream_executor/cuda/cuda_dnn.cc:9342] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2025-01-30 13:29:36.217325: E tensorflow/compiler/xla/stream_executor/cuda/cuda_fft.cc:609] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2025-01-30 13:29:36.218503: E tensorflow/compiler/xla/stream_executor/cuda/cuda_blas.cc:1518] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+I0130 13:29:40.815994 137301187183168 datasets.py:21] Preparing dataset idrid...
+W0130 13:30:22.445979 137301187183168 image.py:705] Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [0.0..1.0000001].
+train_dataset_size : 394
+validation_dataset_size : 82
+test_dataset_size : 103
+class_lables : [1, 0]
+num_classes : 2
+image_shape : (256, 256, 3)
+batch_shape : (32, 256, 256, 3)
+Model: "custom_model"
+_________________________________________________________________
+ Layer (type)                Output Shape              Param #   
+=================================================================
+ conv2d (Conv2D)             (None, 256, 256, 32)      896       
+                                                                 
+ batch_normalization (Batch  (None, 256, 256, 32)      128       
+ Normalization)                                                  
+                                                                 
+ conv2d_1 (Conv2D)           (None, 256, 256, 32)      9248      
+                                                                 
+ max_pooling2d (MaxPooling2  (None, 128, 128, 32)      0         
+ D)                                                              
+                                                                 
+ conv2d_2 (Conv2D)           (None, 128, 128, 64)      18496     
+                                                                 
+ batch_normalization_1 (Bat  (None, 128, 128, 64)      256       
+ chNormalization)                                                
+                                                                 
+ conv2d_3 (Conv2D)           (None, 128, 128, 64)      36928     
+                                                                 
+ max_pooling2d_1 (MaxPoolin  (None, 64, 64, 64)        0         
+ g2D)                                                            
+                                                                 
+ conv2d_4 (Conv2D)           (None, 64, 64, 128)       73856     
+                                                                 
+ batch_normalization_2 (Bat  (None, 64, 64, 128)       512       
+ chNormalization)                                                
+                                                                 
+ conv2d_5 (Conv2D)           (None, 64, 64, 128)       147584    
+                                                                 
+ max_pooling2d_2 (MaxPoolin  (None, 32, 32, 128)       0         
+ g2D)                                                            
+                                                                 
+ global_average_pooling2d (  (None, 128)               0         
+ GlobalAveragePooling2D)                                         
+                                                                 
+ dense (Dense)               (None, 128)               16512     
+                                                                 
+ dropout (Dropout)           (None, 128)               0         
+                                                                 
+ dense_1 (Dense)             (None, 2)                 258       
+                                                                 
+=================================================================
+Total params: 304674 (1.16 MB)
+Trainable params: 304226 (1.16 MB)
+Non-trainable params: 448 (1.75 KB)
+_________________________________________________________________
+I0130 13:41:44.396303 137301187183168 train.py:130] Step 10000, Loss: 0.6462413668632507, Accuracy: 62.90644836425781, Validation Loss: 0.4602503478527069, Validation Accuracy: 82.92682647705078
+I0130 13:41:44.399922 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 13:52:52.792476 137301187183168 train.py:130] Step 20000, Loss: 0.5648788213729858, Accuracy: 71.07746887207031, Validation Loss: 0.436200350522995, Validation Accuracy: 79.26829528808594
+I0130 13:52:52.797869 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 14:04:01.463629 137301187183168 train.py:130] Step 30000, Loss: 0.4210747480392456, Accuracy: 79.47650909423828, Validation Loss: 0.20068931579589844, Validation Accuracy: 89.0243911743164
+I0130 14:04:01.471387 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 14:15:09.793557 137301187183168 train.py:130] Step 40000, Loss: 0.2628924250602722, Accuracy: 88.16096496582031, Validation Loss: 0.1807144433259964, Validation Accuracy: 89.0243911743164
+I0130 14:15:09.797732 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 14:26:18.197877 137301187183168 train.py:130] Step 50000, Loss: 0.1915292888879776, Accuracy: 91.61321258544922, Validation Loss: 0.11037131398916245, Validation Accuracy: 95.1219482421875
+I0130 14:26:18.202749 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 14:37:26.771450 137301187183168 train.py:130] Step 60000, Loss: 0.13676667213439941, Accuracy: 94.3104476928711, Validation Loss: 0.052649978548288345, Validation Accuracy: 97.56097412109375
+I0130 14:37:26.775438 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 14:48:37.162582 137301187183168 train.py:130] Step 70000, Loss: 0.10299009829759598, Accuracy: 95.95027160644531, Validation Loss: 0.14513327181339264, Validation Accuracy: 93.90243530273438
+I0130 14:48:37.168034 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 14:59:47.649833 137301187183168 train.py:130] Step 80000, Loss: 0.0791822224855423, Accuracy: 96.95989990234375, Validation Loss: 0.047939036041498184, Validation Accuracy: 97.56097412109375
+I0130 14:59:47.654308 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 15:10:58.028342 137301187183168 train.py:130] Step 90000, Loss: 0.06475416570901871, Accuracy: 97.57242584228516, Validation Loss: 0.07027747482061386, Validation Accuracy: 96.34146118164062
+I0130 15:10:58.030624 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 15:22:09.149420 137301187183168 train.py:130] Step 100000, Loss: 0.056140996515750885, Accuracy: 97.95038604736328, Validation Loss: 0.03474334254860878, Validation Accuracy: 98.78048706054688
+I0130 15:22:09.153492 137301187183168 train.py:159] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-01-30T13-29-40-812201/ckpts/custom_model.
+I0130 15:22:09.214769 137301187183168 train.py:163] Finished training after 100000 steps.
+Initializing from scratch.
+kindly provide the wandb API key

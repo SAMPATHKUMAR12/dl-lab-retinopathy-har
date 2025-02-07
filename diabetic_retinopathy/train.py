@@ -145,8 +145,9 @@ class Trainer(object):
                     "val_acc": float(self.val_accuracy.result()),
                     "step": int(self.checkpoint.step),
                 }
-
-                wandb.log(log)
+                
+                if self.wandb_key != None:
+                    wandb.log(log)
 
                 # Reset train metrics
                 self.train_loss.reset_states()
