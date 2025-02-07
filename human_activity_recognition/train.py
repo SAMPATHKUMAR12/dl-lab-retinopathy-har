@@ -1,10 +1,14 @@
 import gin
 import tensorflow as tf
 import logging
+import wandb
+from wandb.integration.keras import WandbCallback
+import numpy as np
+import os
 
 @gin.configurable
 class Trainer(object):
-    def __init__(self, model, ds_train, ds_val, run_paths, total_steps, log_interval, ckpt_interval, learning_rate):
+    def __init__(self, model, ds_train, ds_val, run_paths, wandb_key, total_steps, log_interval, ckpt_interval, learning_rate, batch_size):
 
         # Loss objective
         self.loss_object = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
@@ -23,11 +27,12 @@ class Trainer(object):
         self.model = model
         self.ds_train = ds_train
         self.ds_val = ds_val
-        # self.ds_info = ds_info
         self.run_paths = run_paths
         self.total_steps = total_steps
         self.log_interval = log_interval
         self.ckpt_interval = ckpt_interval
+        self.wandb_key = wandb_key
+        self.batch_size = batch_size
 
         # Checkpoint Manager
         self.checkpoint_path = run_paths["path_ckpts_train"]
@@ -41,6 +46,21 @@ class Trainer(object):
             print("Restored from {}".format(self.checkpoint_manager.latest_checkpoint))
         else:
             print("Initializing from scratch.")
+        
+        config = {
+            "learning_rate": learning_rate,
+            "epochs": total_steps,
+            "batch_size": batch_size,
+            "log_step": log_interval,
+            "val_log_step": log_interval,
+            "architecture": "lstm",
+            "dataset": "HAPT",
+        }
+        if self.wandb_key != None:
+            wandb.login(anonymous="allow", key=self.wandb_key)
+            self.run = wandb.init(project="hapt-test", config=config)
+        else:
+            print("kindly provide the wandb API key")
 
     @tf.function
     def train_step(self, data, labels):
@@ -97,6 +117,19 @@ class Trainer(object):
                                              self.val_loss.result(),
                                              self.val_accuracy.result() * 100))
                 
+                # ⭐: log metrics using wandb.log
+                log = {
+                    "loss": np.mean(self.train_loss.result()),
+                    "acc": float(self.train_accuracy.result()),
+                    "val_loss": np.mean(self.val_loss.result()),
+                    "val_acc": float(self.val_accuracy.result()),
+                    "step": int(self.checkpoint.step),
+                }
+                
+                if self.wandb_key != None:
+                    wandb.log(log)
+
+
                 # Reset train metrics
                 self.train_loss.reset_states()
                 self.train_accuracy.reset_states()
@@ -105,11 +138,9 @@ class Trainer(object):
 
             if int(self.checkpoint.step) % self.ckpt_interval == 0:
                 logging.info(f'Saving checkpoint to {self.run_paths["path_ckpts_train"]}.')
-                # Save checkpoint
                 self.checkpoint_manager.save()
 
             if int(self.checkpoint.step) % self.total_steps == 0:
                 logging.info(f'Finished training after {int(self.checkpoint.step)} steps.')
-                # Save final checkpoint
                 self.checkpoint_manager.save()
                 return self.val_accuracy.result().numpy()

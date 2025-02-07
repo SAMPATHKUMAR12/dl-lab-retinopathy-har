@@ -19,6 +19,7 @@ Trainer.total_steps = 100000
 Trainer.log_interval = 10000
 Trainer.ckpt_interval = 10000
 Trainer.learning_rate = 0.001
+Trainer.batch_size = 32
 
 
 # Evaluate
@@ -31,8 +32,13 @@ visualize_experiment.raw_data_dir = "/home/data/HAPT_dataset/RawData"
 visualize_experiment.labels_file_path = "/home/data/HAPT_dataset/RawData/labels.txt"
 visualize_experiment.exp_id = 46
 
-#visualize_experiment.output_path = "/home/RUS_CIP/st190241/dl-lab-24w-team03/human_activity_recognition/visualization/sequence_plot.jpg"
-visualize_experiment.output_path = "/home/RUS_CIP/st189939/dl-lab-24w-team03/human_activity_recognition/visualization/sequence_plot.jpg"
+visualize_experiment.output_path = "/home/RUS_CIP/st190241/dl-lab-24w-team03/human_activity_recognition/visualization/sequence_plot.jpg"
+#visualize_experiment.output_path = "/home/RUS_CIP/st189939/dl-lab-24w-team03/human_activity_recognition/visualization/sequence_plot.jpg"
 
 visualize_experiment.activity_names = ["UNLABELLED_DATA","WALKING", "WALKING_UPSTAIRS", "WALKING_DOWNSTAIRS", "SITTING", "STANDING", "LAYING", "STAND_TO_SIT", "SIT_TO_STAND", "SIT_TO_LIE", "LIE_TO_SIT",  "STAND_TO_LIE",  "LIE_TO_STAND"]
 plot_sequence.colors_for_activities   = [ "#ffffff",   "#ff0000",   "#ffa500",  "#ffd700", "#90ee90",  "#00FF00",   "#00FFFF",   "#0000ff",  "#0000FF",  "#4b0082",  "#808080",  "#ff1493",  "#ff6347"  ]
+
+
+# results folder
+save_confusion_matrix.path_to_save_confusion_matrix = 'results/confusion_matrix.png'
+save_combined_metrics.path_to_save_classification_report = 'results/classification_report.png'
