@@ -16,45 +16,44 @@ cd diabetic_retinopathy
 
    1. **Custom model:**  
       - By default, the program selects the `custom` model and starts `training` automatically.  
-      - Simply running the command below is sufficient:
+        Simply running the command below is sufficient:
+      
+        ```
+        sbatch batch.sh    # Running as a Batch Job
+        ```
 
+        ```
+        python main.py     # Running in Interactive Mode
+        ```
 
+      - You can also explicitly specify the arguments in the command line as shown below:
 
-```
-sbatch batch.sh    # Running as a Batch Job
-```
+        ``` 
+        sbatch batch.sh --model_type=custom --train=True --wandb_key=<Your wandb API Key>   # Batch Job
+        ```
 
-```
-python main.py     # Running in Interactive Mode
-```
+        ``` 
+        python main.py --model_type=custom --train=True --wandb_key=<Your wandb API Key>    # Interactive Mode
+        ```
 
-You can also explicitly specify the arguments in the command line as shown below:
+   2. **VGG16 model:**  
+      If you want to use the `VGG16` transfer learning model, run the following command:
 
-``` 
-sbatch batch.sh --model_type=custom --train=True --wandb_key=<Your wandb API Key>   # Batch Job
-```
-``` 
-python main.py --model_type=custom --train=True --wandb_key=<Your wandb API Key>    # Interactive Mode
-```
+      ```
+      sbatch batch.sh --model_type=vgg16
+      ```
 
-b) **VGG16 model:** 
-If you want to use the `VGG16` transfer learning model, run the following command:
+   3. **To resume training:**  
+      In case of an interruption, run the following command to continue from the last checkpoint:
 
-```
-sbatch batch.sh --model_type=vgg16
-```
+      ```
+      sbatch batch.sh --path_model_id=< Path of the experiment folder which got interrupted>
+      ```
 
-c) **To resume training:** In case of an interruption, run the following command to continue from the last checkpoint:
+      After training is completed, the checkpoints are saved for future evaluation or resuming training.
 
-```
-sbatch batch.sh --path_model_id=< Path of the experiment folder which got interrupted>
-```
-
-After training is completed, the checkpoints are saved for future evaluation or resuming training.
-
-### 2. Model Evaluation 
+### 2. Model Evaluation  
 To evaluate the model's performance, set the `train` argument to `False` and provide the path to the `checkpoint` directory as shown below:
-
 ```
 sbatch batch.sh --train=False --checkpoint_dir=< Provide checkpoint directory path here>
 ```
