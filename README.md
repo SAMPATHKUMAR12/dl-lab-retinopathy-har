@@ -14,8 +14,11 @@ cd diabetic_retinopathy
 ```
 ### 1. Model Training
 
-    a) **Custom model:**
-    By default, the program selects the `custom` model and starts `training` automatically. Simply running the command below is sufficient:
+   1. **Custom model:**  
+      - By default, the program selects the `custom` model and starts `training` automatically.  
+      - Simply running the command below is sufficient:
+
+
 
 ```
 sbatch batch.sh    # Running as a Batch Job
