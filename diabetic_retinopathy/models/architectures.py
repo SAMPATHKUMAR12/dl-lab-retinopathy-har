@@ -6,10 +6,20 @@ from tensorflow.keras import regularizers
 from tensorflow.keras import layers, models
 
 
-#84
 @gin.configurable
 def custom_model(input_shape, n_classes, kernel_size, dropout_rate, dense_units, regularization):
-
+    """
+    Creates a custom Convolutional Neural Network (CNN) model with specified parameters.
+    Args:
+        input_shape (tuple): Shape of the input data (height, width, channels).
+        n_classes (int): Number of output classes.
+        kernel_size (tuple): Size of the convolutional kernels.
+        dropout_rate (float): Dropout rate for regularization.
+        dense_units (int): Number of units in the dense layer.
+        regularization (float): L2 regularization factor.
+    Returns:
+        tf.keras.Model: Compiled custom CNN model.
+    """
     model = models.Sequential([
         layers.Conv2D(32, kernel_size, activation='relu', padding='same',
                       kernel_regularizer=regularizers.l2(regularization), input_shape=input_shape),
@@ -45,9 +55,20 @@ def custom_model(input_shape, n_classes, kernel_size, dropout_rate, dense_units,
 
 
 
-# 79%
 @gin.configurable
 def vgg16_model(input_shape, n_classes, dense_units, dropout_rate):
+    """
+    Creates a VGG16-based model with custom dense layers for fine-tuning.
+
+    Args:
+        input_shape (tuple): Shape of the input data (height, width, channels).
+        n_classes (int): Number of output classes.
+        dense_units (int): Number of units in the dense layer.
+        dropout_rate (float): Dropout rate for regularization.
+
+    Returns:
+        tf.keras.Model: Compiled VGG16-based model.
+    """
     inputs = tf.keras.Input(input_shape)
     base_model = tf.keras.applications.vgg16.VGG16(
         include_top=False, weights="imagenet", input_tensor=inputs
