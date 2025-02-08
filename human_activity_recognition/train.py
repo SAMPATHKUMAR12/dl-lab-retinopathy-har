@@ -8,6 +8,21 @@ import os
 
 @gin.configurable
 class Trainer(object):
+    """
+    Trainer class to manage the training process of a TensorFlow model with logging and checkpointing.
+
+    Attributes:
+        model (tf.keras.Model): The TensorFlow model to be trained.
+        ds_train (tf.data.Dataset): Training dataset.
+        ds_val (tf.data.Dataset): Validation dataset.
+        run_paths (dict): Dictionary containing paths for logs and checkpoints.
+        wandb_key (str): Weights & Biases API key for logging.
+        total_steps (int): Total number of training steps.
+        log_interval (int): Interval for logging metrics.
+        ckpt_interval (int): Interval for saving model checkpoints.
+        learning_rate (float): Learning rate for the optimizer.
+        batch_size (int): Batch size for training.
+    """
     def __init__(self, model, ds_train, ds_val, run_paths, wandb_key, total_steps, log_interval, ckpt_interval, learning_rate, batch_size):
 
         # Loss objective
@@ -19,11 +34,10 @@ class Trainer(object):
         # Metrics
         self.train_loss = tf.keras.metrics.Mean(name='train_loss')
         self.train_accuracy = tf.keras.metrics.SparseCategoricalAccuracy(name='train_accuracy')
-
         self.val_loss = tf.keras.metrics.Mean(name='val_loss')
         self.val_accuracy = tf.keras.metrics.SparseCategoricalAccuracy(name='val_accuracy')
 
-
+        # Initialization
         self.model = model
         self.ds_train = ds_train
         self.ds_val = ds_val
@@ -41,12 +55,14 @@ class Trainer(object):
         self.checkpoint_manager = tf.train.CheckpointManager(
             self.checkpoint, directory=self.checkpoint_path, max_to_keep=3)
 
+        # Restore checkpoint if available
         self.checkpoint.restore(self.checkpoint_manager.latest_checkpoint)
         if self.checkpoint_manager.latest_checkpoint:
             print("Restored from {}".format(self.checkpoint_manager.latest_checkpoint))
         else:
             print("Initializing from scratch.")
         
+        # Configure Weights & Biases
         config = {
             "learning_rate": learning_rate,
             "epochs": total_steps,
@@ -62,18 +78,22 @@ class Trainer(object):
         else:
             print("kindly provide the wandb API key")
 
+
     @tf.function
     def train_step(self, data, labels):
-        with tf.GradientTape() as tape:
-            # training=True is only needed if there are layers with different
-            # behavior during training versus inference (e.g. Dropout).
-            predictions = self.model(data, training=True)
+        """
+        Performs a single training step.
 
+        Args:
+            data (tf.Tensor): Input data.
+            labels (tf.Tensor): Ground truth labels.
+        """
+        with tf.GradientTape() as tape:
+            predictions = self.model(data, training=True)
             # Mask labels where label == 0 to exclude them from loss computation
             mask = tf.not_equal(labels, 0)
             masked_labels = tf.boolean_mask(labels, mask)
             masked_predictions = tf.boolean_mask(predictions, mask)
-
             loss = self.loss_object(masked_labels, masked_predictions)
         gradients = tape.gradient(loss, self.model.trainable_variables)
         self.optimizer.apply_gradients(zip(gradients, self.model.trainable_variables))

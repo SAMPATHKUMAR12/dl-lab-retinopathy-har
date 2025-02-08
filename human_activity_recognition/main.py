@@ -28,10 +28,9 @@ def main(argv):
 
     # gin-config
     gin.parse_config_files_and_bindings(['configs/config.gin'], [])
-
     utils_params.save_config(run_paths['path_gin'], gin.config_str())
     
-    #checkpoint folder path
+    # checkpoint folder path and wandb key
     checkpoint_dir = FLAGS.checkpoint
     wandb_key = FLAGS.wandb_key
 
@@ -43,7 +42,7 @@ def main(argv):
     model = lstm_model(input_shape=ds_info['input_shape'], n_classes=ds_info['num_classes'])
     model.summary()
 
-    #train or evaluation
+    # train or evaluation
     if FLAGS.train:
         trainer = Trainer(model, ds_train, ds_val, run_paths, wandb_key)
         for _ in trainer.train():
@@ -56,7 +55,7 @@ def main(argv):
                     run_paths,
                     checkpoint_dir)
             
-            # Visualize the result for a whole sequence from the test set.
+            # Visualize the result for a sequence from the test set.
             visualize_experiment()
         else:
             print("Kindly provide the path to the checkpoint.")

@@ -7,19 +7,39 @@ from input_pipeline.preprocessing import normalize_data
 
 @gin.configurable
 def load(name, raw_data_dir, labels_file_path, window_length, window_shift, train_users, val_users, test_users):
+    """
+    Load and preprocess the HAPT dataset.
+    Args:
+        name (str): Name of the dataset.
+        raw_data_dir (str): Directory containing raw sensor data files.
+        labels_file_path (str): Path to the labels file.
+        window_length (int): Length of the sliding window.
+        window_shift (int): Shift size for the sliding window.
+        train_users (list): List of user IDs for training.
+        val_users (list): List of user IDs for validation.
+        test_users (list): List of user IDs for testing.
+    Returns:
+        tuple: Prepared train, validation, and test datasets along with dataset information.
+    """
     if name == "hapt":
         logging.info(f"Preparing dataset {name}...")
-
         # Load labels
         labels = np.loadtxt(labels_file_path, dtype=int)
 
-        # load and map sensor data per experiment
+
         def load_experiment_data(exp_id, user_id):
+            """
+            Load accelerometer and gyroscope data for a given experiment and user.
+            Args:
+                exp_id (int): Experiment ID.
+                user_id (int): User ID.
+            Returns:
+                np.ndarray: Normalized 6-channel sensor data or None if files do not exist.
+            """
             acc_file = f"acc_exp{exp_id:02d}_user{user_id:02d}.txt"
             gyro_file = f"gyro_exp{exp_id:02d}_user{user_id:02d}.txt"
             acc_path = os.path.join(raw_data_dir, acc_file)
             gyro_path = os.path.join(raw_data_dir, gyro_file)
-
             if os.path.exists(acc_path) and os.path.exists(gyro_path):
                 acc_data = np.loadtxt(acc_path)
                 gyro_data = np.loadtxt(gyro_path)
@@ -30,26 +50,26 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
             else:
                 return None
 
-        # Organize data per user for train, validation, and test sets
+
         def split_data_by_users():
+            """
+            Split the dataset into training, validation, and test sets based on user IDs.
+            Returns:
+                tuple: Flattened data and labels for train, validation, and test sets.
+            """
             train_data, val_data, test_data = {}, {}, {}
             train_labels, val_labels, test_labels = {}, {}, {}
-
             for exp_id, user_id, activity, start, end in labels:
                 key = (user_id, exp_id)
-                #TODO:add comment about the users
                 if key not in train_data and user_id in train_users:
                     train_data[key] = load_experiment_data(exp_id, user_id)
                     train_labels[key] = np.zeros((train_data[key].shape[0],),dtype=int) if train_data[key] is not None else None
-
                 if key not in val_data and user_id in val_users:
                     val_data[key] = load_experiment_data(exp_id, user_id)
                     val_labels[key] = np.zeros((val_data[key].shape[0],),dtype=int) if val_data[key] is not None else None
-                
                 if key not in test_data and user_id in test_users:
                     test_data[key] = load_experiment_data(exp_id, user_id)
                     test_labels[key] = np.zeros((test_data[key].shape[0],),dtype=int) if test_data[key] is not None else None
-                
                 # Update labels if data exists
                 if user_id in train_users and train_labels.get(key) is not None:
                     train_labels[key][start-1:end] = activity
@@ -57,13 +77,14 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
                     val_labels[key][start-1:end] = activity
                 elif user_id in test_users and test_labels.get(key) is not None:
                     test_labels[key][start-1:end] = activity
-
             return (
                 flatten_data_labels(train_data, train_labels),
                 flatten_data_labels(val_data, val_labels),
                 flatten_data_labels(test_data, test_labels)
             )
 
+
+        # Split data by users
         (train_data, train_labels), (val_data, val_labels), (test_data, test_labels) = split_data_by_users()
 
 
@@ -79,7 +100,7 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
         test_dataset = tf.data.Dataset.from_tensor_slices((test_windows, test_window_labels))
 
 
-        #print statments about datset info
+        # Print statments about datset info
         print(f"Min label: {test_window_labels.min()}, Max label: {test_window_labels.max()}")
         class_labels = np.unique(test_window_labels)
         print(class_labels)
@@ -89,7 +110,7 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
         print(dict(zip(unique, counts)))
 
 
-        # ds_info dict
+        # Dataset information dictionary
         ds_info = create_ds_info(
             num_classes = num_classes,
             input_shape = (window_length, 6),
@@ -101,9 +122,19 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
 
 
 
-# prepare dataset
 @gin.configurable
 def prepare(train_dataset, val_dataset, test_dataset, ds_info, batch_size):
+    """
+    Prepare datasets for training, validation, and testing.
+    Args:
+        train_dataset (tf.data.Dataset): Training dataset.
+        val_dataset (tf.data.Dataset): Validation dataset.
+        test_dataset (tf.data.Dataset): Test dataset.
+        ds_info (dict): Dataset information.
+        batch_size (int): Batch size for training.
+    Returns:
+        tuple: Batched and prefetching train, validation, and test datasets along with dataset information.
+    """
     AUTOTUNE = tf.data.AUTOTUNE  
     train_dataset = (
         train_dataset
@@ -126,10 +157,16 @@ def prepare(train_dataset, val_dataset, test_dataset, ds_info, batch_size):
 
 
 
-# create sliding windows
 def create_sliding_windows(data, labels, window_size, window_shift):
     """
     Create sliding windows and corresponding labels.
+    Args:
+        data (np.ndarray): Input data.
+        labels (np.ndarray): Corresponding labels.
+        window_size (int): Size of the sliding window.
+        window_shift (int): Shift size for the sliding window.
+    Returns:
+        tuple: Arrays of sliding windows and their labels.
     """
     windows = []
     window_labels = []
@@ -141,16 +178,29 @@ def create_sliding_windows(data, labels, window_size, window_shift):
 
 
 
-# Convert the dictionaries into flat lists for data and labels
 def flatten_data_labels(data_dict, labels_dict):
+    """
+    Convert the dictionaries into flat lists for data and labels.
+    Args:
+        data_dict (dict): Dictionary containing data arrays.
+        labels_dict (dict): Dictionary containing label arrays.
+    Returns:
+        tuple: Flattened data and labels arrays.
+    """
     data = [data_dict[key] for key in data_dict if data_dict[key] is not None]
     labels = [labels_dict[key] for key in labels_dict if labels_dict[key] is not None]
     return np.vstack(data), np.hstack(labels)
 
 
 
-# dataset information dict
 def create_ds_info(**kwargs):
+    """
+    Create a dictionary containing dataset information.
+    Args:
+        **kwargs: Arbitrary keyword arguments for dataset information.
+    Returns:
+        dict: Dataset information.
+    """
     return {key: value for key, value in kwargs.items()}
 
 
