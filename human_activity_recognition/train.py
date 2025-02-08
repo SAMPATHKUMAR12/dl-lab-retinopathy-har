@@ -97,33 +97,37 @@ class Trainer(object):
             loss = self.loss_object(masked_labels, masked_predictions)
         gradients = tape.gradient(loss, self.model.trainable_variables)
         self.optimizer.apply_gradients(zip(gradients, self.model.trainable_variables))
-
         self.train_loss(loss)
         if tf.size(masked_labels) > 0:  # Update accuracy only if there are non-zero labels
             self.train_accuracy(masked_labels, masked_predictions)
 
     @tf.function
     def val_step(self, data, labels):
+        """
+        Performs a single validation step.
+
+        Args:
+            data (tf.Tensor): Input data.
+            labels (tf.Tensor): Ground truth labels.
+        """
         predictions = self.model(data, training=False)
-        
         mask = tf.not_equal(labels, 0)
         masked_labels = tf.boolean_mask(labels, mask)
         masked_predictions = tf.boolean_mask(predictions, mask)
-        
         t_loss = self.loss_object(masked_labels, masked_predictions)
         self.val_loss(t_loss)
         if tf.size(masked_labels) > 0:
             self.val_accuracy(masked_labels, masked_predictions)
 
     def train(self):
+        """
+        Executes the training loop, logging metrics and saving checkpoints at specified intervals.
+        """
         for idx, (data, labels) in enumerate(self.ds_train):
-
             self.checkpoint.step.assign_add(1)
             self.train_step(data, labels)
 
             if int(self.checkpoint.step) % self.log_interval == 0:
-                
-                # Reset test metrics
                 self.val_loss.reset_states()
                 self.val_accuracy.reset_states()
 
@@ -148,7 +152,6 @@ class Trainer(object):
                 
                 if self.wandb_key != None:
                     wandb.log(log)
-
 
                 # Reset train metrics
                 self.train_loss.reset_states()
