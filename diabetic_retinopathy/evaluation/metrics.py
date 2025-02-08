@@ -8,7 +8,17 @@ import numpy as np
 import gin
 
 def report_of_classification(all_labels, all_preds, all_probs, ds_info, run_paths):
-    """Generates and saves evaluation metrics including classification report, confusion matrix, and ROC curve."""
+    """
+    Generates and saves evaluation metrics including classification report, confusion matrix, and ROC curve.
+    Args:
+        all_labels (list or array): True labels of the test dataset.
+        all_preds (list or array): Predicted labels from the model.
+        all_probs (array): Predicted probabilities from the model.
+        ds_info (dict): Dataset information including class labels.
+        run_paths (dict): Dictionary containing paths to save evaluation results.
+    Returns:
+        None
+    """
     class_labels = ds_info.get('class_labels', ds_info["class_labels"])
     target_names = [str(label) for label in class_labels]
 
@@ -38,7 +48,16 @@ def report_of_classification(all_labels, all_preds, all_probs, ds_info, run_path
 
 @gin.configurable
 def save_combined_metrics(report_df, metrics_df, run_paths, path_to_save_classification_report):
-    """Saves the classification report and additional metrics in a visually enhanced image with proper spacing."""
+    """
+    Saves the classification report and additional metrics in a visually enhanced image with proper spacing.
+    Args:
+        report_df (DataFrame): DataFrame containing the classification report.
+        metrics_df (DataFrame): DataFrame containing additional computed metrics.
+        run_paths (dict): Dictionary containing paths to save evaluation results.
+        path_to_save_classification_report (str): Path to save the classification report image.
+    Returns:
+        None
+    """
     sns.set_style("whitegrid")
     fig, axes = plt.subplots(2, 1, figsize=(9, 6))
     colors = ["#f4f4f4", "#e8e8e8"]
@@ -75,7 +94,17 @@ def save_combined_metrics(report_df, metrics_df, run_paths, path_to_save_classif
 
 @gin.configurable
 def save_confusion_matrix(all_labels, all_preds, target_names, run_paths, path_to_save_confusion_matrix):
-    """Saves the confusion matrix as an image."""
+    """
+    Saves the confusion matrix as an image.
+    Args:
+        all_labels (list or array): True labels of the test dataset.
+        all_preds (list or array): Predicted labels from the model.
+        target_names (list): List of class names.
+        run_paths (dict): Dictionary containing paths to save evaluation results.
+        path_to_save_confusion_matrix (str): Path to save the confusion matrix image.
+    Returns:
+        None
+    """
     plt.figure(figsize=(8, 6))
     sns.heatmap(confusion_matrix(all_labels, all_preds), annot=True, fmt='d', cmap='Blues',
                 xticklabels=target_names, yticklabels=target_names)
@@ -90,7 +119,16 @@ def save_confusion_matrix(all_labels, all_preds, target_names, run_paths, path_t
 
 @gin.configurable
 def save_roc_curve(all_labels, all_probs, run_paths, path_to_save_roc_curve):
-    """Saves the ROC curve as an image."""
+    """
+    Saves the ROC curve as an image.
+    Args:
+        all_labels (list or array): True labels of the test dataset.
+        all_probs (array): Predicted probabilities from the model.
+        run_paths (dict): Dictionary containing paths to save evaluation results.
+        path_to_save_roc_curve (str): Path to save the ROC curve image.
+    Returns:
+        None
+    """
     fpr, tpr, _ = roc_curve(all_labels, all_probs[:, 1])
     auc_score = roc_auc_score(all_labels, all_probs[:, 1])
     plt.figure(figsize=(8, 6))

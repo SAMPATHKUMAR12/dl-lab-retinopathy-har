@@ -26,7 +26,6 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
         # Load labels
         labels = np.loadtxt(labels_file_path, dtype=int)
 
-
         def load_experiment_data(exp_id, user_id):
             """
             Load accelerometer and gyroscope data for a given experiment and user.
@@ -49,7 +48,6 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
                 return normalize_data(combined_data)
             else:
                 return None
-
 
         def split_data_by_users():
             """
@@ -87,18 +85,15 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
         # Split data by users
         (train_data, train_labels), (val_data, val_labels), (test_data, test_labels) = split_data_by_users()
 
-
         # Create sliding windows
         train_windows, train_window_labels = create_sliding_windows(train_data, train_labels, window_length, window_shift)
         val_windows, val_window_labels = create_sliding_windows(val_data, val_labels, window_length, window_shift)
         test_windows, test_window_labels = create_sliding_windows(test_data, test_labels, window_length, window_shift)
 
-
         # Convert train, validation, and test sets to tf.data.Dataset
         train_dataset = tf.data.Dataset.from_tensor_slices((train_windows, train_window_labels))
         val_dataset = tf.data.Dataset.from_tensor_slices((val_windows, val_window_labels))
         test_dataset = tf.data.Dataset.from_tensor_slices((test_windows, test_window_labels))
-
 
         # Print statments about datset info
         print(f"Min label: {test_window_labels.min()}, Max label: {test_window_labels.max()}")
@@ -108,7 +103,6 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
         print(num_classes)
         unique, counts = np.unique(test_window_labels, return_counts=True)
         print(dict(zip(unique, counts)))
-
 
         # Dataset information dictionary
         ds_info = create_ds_info(

@@ -9,8 +9,23 @@ import os
 
 @gin.configurable
 class Trainer(object):
-    """Class for training models"""
+    """
+    Trainer class for managing the training, validation, and checkpointing of TensorFlow models.
 
+    Attributes:
+        model (tf.keras.Model): The model to be trained.
+        model_name (str): Name of the model for checkpointing.
+        ds_train (tf.data.Dataset): Training dataset.
+        ds_val (tf.data.Dataset): Validation dataset.
+        ds_info (dict): Information about the dataset.
+        run_paths (dict): Dictionary containing paths for checkpoints, logs, etc.
+        wandb_key (str): API key for Weights & Biases logging.
+        total_steps (int): Total number of training steps.
+        log_interval (int): Interval of steps between logging metrics.
+        ckpt_interval (int): Interval of steps between saving checkpoints.
+        learning_rate (float): Learning rate for the optimizer.
+        batch_size (int): Size of the batches for training.
+    """
     def __init__(
         self,
         model,
@@ -87,12 +102,17 @@ class Trainer(object):
         else:
             print("kindly provide the wandb API key")
 
+
     @tf.function
     def train_step(self, images, labels):
-        """function for training the model"""
+        """
+        Executes a single training step.
+
+        Args:
+            images (tf.Tensor): Batch of input images.
+            labels (tf.Tensor): Corresponding labels for the images.
+        """        
         with tf.GradientTape() as tape:
-            # training=True is only needed if there are layers with different
-            # behavior during training versus inference (e.g. Dropout).
             predictions = self.model(images, training=True)
             loss = self.loss_object(labels, predictions)
         gradients = tape.gradient(loss, self.model.trainable_variables)
@@ -101,11 +121,16 @@ class Trainer(object):
         self.train_loss(loss)
         self.train_accuracy(labels, predictions)
 
+
     @tf.function
     def val_step(self, images, labels):
-        """function for validating the trained model"""
-        # training=False is only needed if there are layers with different
-        # behavior during training versus inference (e.g. Dropout).
+        """
+        Executes a single validation step.
+
+        Args:
+            images (tf.Tensor): Batch of input images.
+            labels (tf.Tensor): Corresponding labels for the images.
+        """
         predictions = self.model(images, training=False)
         t_loss = self.loss_object(labels, predictions)
 
@@ -113,6 +138,12 @@ class Trainer(object):
         self.val_accuracy(labels, predictions)
 
     def train(self):
+        """
+        Runs the training process over the dataset, logging metrics and saving checkpoints at specified intervals.
+
+        Yields:
+            float: Validation accuracy at each logging interval.
+        """
         for idx, (images, labels) in enumerate(self.ds_train):
             self.checkpoint.step.assign_add(1)
             self.train_step(images, labels)
