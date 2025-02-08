@@ -2,20 +2,31 @@
 - Sampathkumar Dhulappa Itagi (st190241)
 - Sowmya Krishna (st189939)
 
+&nbsp;  
 
 # Table of Contents
 - [1. Diabetic Retinopathy Detection](#1-diabetic-retinopathy-detection)
-  - [How to run the code](#how-to-run-the-code)
-  - [Model Evaluation](#model-evaluation)
+  - [How to run the code](#how-to-run-the-code-dr)
+    - [1. Model Training](#1-model-training)
+      - Custom Model
+      - VGG16 Model
+      - To resume training
+    - [2. Model Evaluation](#2-model-evaluation)
+  - [Results](#results-dr)
 - [2. Human Activity Recognition](#2-human-activity-recognition)
   - [How to run the code](#how-to-run-the-code-har)
-  - [Model Evaluation](#model-evaluation-har)
+    - [1. Model Training](#1-model-training-1)
+      - Custom LSTM model
+    - [ 2. Model Evaluation](#2-model-evaluation-1) 
+  - [Results](#results-har)
 
+
+&nbsp; 
   
 # 1 Diabetic Retinopathy Detection
 This project classifies diabetic retinopathy images as referable (1) or non-referable (0) using the IDRID dataset. We implemented a custom CNN model and explored VGG16 transfer learning for better performance.
 
-## How to run the code
+## How to run the code (DR)
 First, change the directory to `diabetic_retinopathy`:
 
 ```
@@ -61,7 +72,7 @@ cd diabetic_retinopathy
 
 After training is completed, the checkpoints are saved for future evaluation or resuming training.
 
-### 2. Model Evaluation  
+### 2. Model Evaluation 
 - To evaluate the model's performance, set the `train` argument to `False` and provide the path to the `checkpoint` directory as shown below:
 
   ```
@@ -69,27 +80,27 @@ After training is completed, the checkpoints are saved for future evaluation or 
   ```
 
 
-# Results
-- After running the Model evaluation code above,the evaluation results are stored in a `results` folder.
+# Results (DR)
+- After running the Model evaluation code above,the evaluation results are stored in a [results](./diabetic_retinopathy/results/) folder.
+- We have calculated the following:
+   1. Confusion Matrix  
+   2. Classification Report and Additional Metrics 
+   3. Grad-CAM Image
+   4. ROC Curve 
 
-- **Classification Report** 
-![Classification Report ](diabetic_retinopathy/results/classification_report.png)
 
-- **Confusion Matrix**  
-  ![Confusion Matrix](diabetic_retinopathy/results/confusion_matrix.png)
 
-- **Grad-CAM Image**  
-  ![Grad-CAM](diabetic_retinopathy/results/grad_cam_image.jpg)
+&nbsp;  
+&nbsp;  
+&nbsp;
 
-- **ROC Curve**  
-  ![ROC Curve](diabetic_retinopathy/results/roc_curve.png)
 
 
 
 # 2 Human Activity Recognition 
 The task in this project is to predict human activities from inertial sensor data using HAPT dataset. We have implemented a Custom LSTM model for better performance.
 
-## How to run the code
+## How to run the code (HAR)
 First, change the directory to `human_activity_recognition`:
 
 ```
@@ -97,27 +108,27 @@ cd human_activity_recognition
 ```
 ### 1. Model Training
 
+   1. **Custom LSTM Model:**  
+      - By default, the program selects the `LSTM` model and starts `training` automatically.  
+        Simply running the command below is sufficient:
 
-   **LSTM model:**
-   - By default, the program selects the `lstm` model and starts `training` automatically. Simply running the command below is sufficient:
+      ```
+      sbatch batch.sh    # Running as a Batch Job
+      ```
 
-    ```
-    sbatch batch.sh    # Running as a Batch Job
-    ```
-
-    ```
-    python main.py     # Running in Interactive Mode
-    ```
+      ```
+      python main.py     # Running in Interactive Mode
+      ```
 
   - You can also explicitly specify the arguments in the command line as shown below:
 
-    ``` 
-    sbatch batch.sh  --train=True --wandb_key=<Your wandb API Key>   # Batch Job
-    ```
+      ``` 
+      sbatch batch.sh  --train=True --wandb_key=<Your wandb API Key>   # Batch Job
+      ```
 
-    ``` 
-    python main.py --train=True --wandb_key=<Your wandb API Key>    # Interactive Mode
-    ```
+      ``` 
+      python main.py --train=True --wandb_key=<Your wandb API Key>    # Interactive Mode
+      ```
 
 After training is completed, the checkpoints are saved for future evaluation or resuming training.
 
@@ -125,9 +136,15 @@ After training is completed, the checkpoints are saved for future evaluation or 
 - To evaluate the model's performance, set the `train` argument to `False` and provide the path to the `checkpoint` directory as shown below:
 
   ```
-  sbatch batch.sh --train=False --checkpoint_dir=< Provide checkpoint directory path here>
+  sbatch batch.sh --train=False --checkpoint=< Provide checkpoint directory path here>
   ```
 
 
-# Results
-to do
+# Results (HAR)
+- After running the Model evaluation code above,the evaluation results are stored in a [results](./human_activity_recognition/results/) folder.
+- We have calculated the following:
+
+   1. Confusion Matrix
+   2. Classification Report and Additional Metrics 
+   3. Sequence Plot  
+  
