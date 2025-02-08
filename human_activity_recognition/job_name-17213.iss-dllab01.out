@@ -1,5 +1,0 @@
-2025-02-07 21:37:25.523586: E tensorflow/compiler/xla/stream_executor/cuda/cuda_dnn.cc:9342] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
-2025-02-07 21:37:25.523657: E tensorflow/compiler/xla/stream_executor/cuda/cuda_fft.cc:609] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
-2025-02-07 21:37:25.523700: E tensorflow/compiler/xla/stream_executor/cuda/cuda_blas.cc:1518] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
-FATAL Flags parsing error: Unknown command line flag 'model_type'. Did you mean: model_id ?
-Pass --helpshort or --helpfull to see help on flags.
