@@ -1,88 +1,121 @@
-import tensorflow as tf
-from sklearn.metrics import confusion_matrix, classification_report
-import matplotlib.pyplot as plt
-import seaborn as sns
 import os
-import pandas as pd
 import numpy as np
-import matplotlib.colors as mcolors
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.metrics import (
+    classification_report, confusion_matrix, roc_curve, roc_auc_score, 
+    balanced_accuracy_score
+)
+import gin
 
+def report_of_classification(all_labels, all_preds, all_probs, ds_info, run_paths):
+    """
+    Generates a classification report, computes additional metrics, 
+    and saves results as images and CSV files.
+    """
 
-def report_of_classification(all_labels, all_preds, ds_info, run_paths):
-    # Generate classification report
+    # Get class labels from dataset info
     class_labels = ds_info.get("class_labels", ds_info["class_labels"])
-    class_labels = class_labels[class_labels != 0]  # Remove label 0
+    class_labels = class_labels[class_labels != 0]  # Remove label 0 if necessary
     target_names = [str(label) for label in class_labels]
-    print("\nClassification Report:\n")
-    print(classification_report(all_labels, all_preds, target_names=target_names))
-    # Confusion matrix
-    display_confusion_matrix(all_labels, all_preds, target_names, run_paths)
-    save_evaluation_results(all_labels, all_preds, run_paths)
 
+    # Generate classification report
+    report_df = pd.DataFrame(
+        classification_report(all_labels, all_preds, target_names=target_names, output_dict=True)
+    ).transpose()
+    report_df.loc["accuracy", ["precision", "recall", "support"]] = pd.NA
+    report_df = report_df.round(2)
 
-def display_confusion_matrix(all_labels, all_preds, target_names, run_paths):
-    conf_matrix = confusion_matrix(all_labels, all_preds)
-    row_max_indices = np.argmax(conf_matrix, axis=1)
+    # Compute confusion matrix
+    cm = confusion_matrix(all_labels, all_preds)
 
-    # Create a mask for highlighting maximum values
-    highlight_mask = np.zeros_like(conf_matrix, dtype=bool)
-    for i in range(conf_matrix.shape[0]):
-        highlight_mask[i, row_max_indices[i]] = True
+    if cm.shape == (2, 2):  # Binary classification
+        tn, fp, fn, tp = cm.ravel()
+        sensitivity = tp / (tp + fn) if (tp + fn) > 0 else 0
+        specificity = tn / (tn + fp) if (tn + fp) > 0 else 0
+        balanced_accuracy = (sensitivity + specificity) / 2
+        metrics_df = pd.DataFrame({
+            "Metric": ["Sensitivity", "Specificity", "Balanced Accuracy"],
+            "Value": [sensitivity, specificity, balanced_accuracy]
+        })
+    else:  # Multi-class classification
+        balanced_accuracy = balanced_accuracy_score(all_labels, all_preds)
+        metrics_df = pd.DataFrame({
+            "Metric": ["Balanced Accuracy"],
+            "Value": [balanced_accuracy]
+        })
 
-    # Custom colormap: one for normal cells, another for max predictions
-    base_cmap = sns.light_palette("blue", as_cmap=True)
-    highlight_cmap = mcolors.ListedColormap(["#FF6347"])  # Tomato color for highlights
+    # Save all visualizations
+    save_combined_metrics(report_df, metrics_df, run_paths)
+    save_confusion_matrix(all_labels, all_preds, target_names, run_paths)
 
-    # Create the plot
-    fig, ax = plt.subplots(figsize=(10, 8))
-
-    sns.heatmap(
-        conf_matrix,
-        annot=True,
-        fmt="d",
-        cmap=base_cmap,
-        linewidths=0.5,
-        cbar=True,
-        xticklabels=target_names,
-        yticklabels=target_names,
-        square=True,
-        mask=highlight_mask,
-        alpha=0.8,
+    # Save evaluation results to CSV
+    pd.DataFrame({'true_labels': all_labels, 'predicted_labels': all_preds}).to_csv(
+        os.path.join(run_paths['path_model_id'], 'evaluation_results.csv'), index=False
     )
 
-    sns.heatmap(
-        conf_matrix,
-        annot=True,
-        fmt="d",
-        cmap=highlight_cmap,
-        linewidths=0.5,
-        cbar=False,
-        xticklabels=target_names,
-        yticklabels=target_names,
-        square=True,
-        mask=~highlight_mask,
-        alpha=1,
-    )
+@gin.configurable
+def save_combined_metrics(report_df, metrics_df, run_paths, path_to_save_classification_report):
+    """
+    Saves the classification report and additional metrics as an image without section headings.
+    """
+    sns.set_style("whitegrid")
+    fig, axes = plt.subplots(2, 1, figsize=(9, 6))
+    colors = ["#f4f4f4", "#e8e8e8"]
 
-    plt.xticks(rotation=0, ha="right", fontsize=12)
-    plt.yticks(rotation=0, fontsize=12)
-    plt.xlabel("Predicted Labels", fontsize=14, labelpad=10)
-    plt.ylabel("True Labels", fontsize=14, labelpad=10)
-    plt.title("Confusion Matrix ", fontsize=16, pad=15)
+    for ax, data in zip(axes, [report_df, metrics_df]):
+        ax.axis('tight')
+        ax.axis('off')
+        table = ax.table(cellText=data.round(3).values,
+                         colLabels=data.columns,
+                         rowLabels=data.index if data is report_df else None,
+                         cellLoc='center', loc='center',
+                         colColours=["#fabe93"] * len(data.columns))
+        table.auto_set_font_size(False)
+        table.set_fontsize(11)
+        table.scale(1, 1.3)
+        for key, cell in table._cells.items():
+            if key[0] > 0: 
+                cell.set_facecolor(colors[key[0] % 2])
+            cell.set_edgecolor("#555")
 
-    # Save the result
-    save_path = os.path.join(
-        run_paths["path_model_id"], "confusion_matrix_highlighted.png"
-    )
-    plt.savefig(save_path, bbox_inches="tight", dpi=300)
-    print(f"Confusion matrix saved to {save_path}")
+    # Adjust spacing between subplots
+    plt.subplots_adjust(hspace=0.3)  # Reduced spacing as headings are removed
+
+    img_path = os.path.join(run_paths['path_model_id'], 'classification_report_with_metrics_no_headings.png')
+    plt.savefig(img_path, bbox_inches="tight", dpi=500, facecolor='white')
+
+    directory = os.path.dirname(path_to_save_classification_report)
+    if not os.path.exists(directory):
+        os.makedirs(directory)
+    plt.savefig(path_to_save_classification_report, bbox_inches="tight", dpi=500, facecolor='white')  
     plt.close()
 
 
-def save_evaluation_results(all_labels, all_preds, run_paths):
-    results_dir = os.path.join(run_paths["path_model_id"], "evaluation_results.csv")
-    results_df = pd.DataFrame(
-        {"true_labels": all_labels, "predicted_labels": all_preds}
-    )
-    results_df.to_csv(results_dir, index=False)
-    print(f"Results saved to {results_dir}")
+
+@gin.configurable
+def save_confusion_matrix(all_labels, all_preds, target_names, run_paths, path_to_save_confusion_matrix):
+    """
+    Saves the normalized confusion matrix as an image.
+    """
+    # Calculate the confusion matrix
+    cm = confusion_matrix(all_labels, all_preds)
+    
+    # Normalize the confusion matrix
+    cm_normalized = cm.astype('float') / cm.sum(axis=1)[:, np.newaxis]
+    
+    # Create the plot
+    plt.figure(figsize=(8, 6))
+    sns.heatmap(cm_normalized, annot=True, fmt='.2f', cmap='Blues',
+                xticklabels=target_names, yticklabels=target_names)
+    plt.xlabel('Predicted Labels')
+    plt.ylabel('True Labels')
+    plt.title('Normalized Confusion Matrix')
+    
+    # Save the plot
+    plt.savefig(os.path.join(run_paths['path_model_id'], 'confusion_matrix_normalized.png'), bbox_inches="tight", dpi=300)
+    plt.savefig(path_to_save_confusion_matrix, bbox_inches="tight", dpi=300)    
+    plt.close()
+
+

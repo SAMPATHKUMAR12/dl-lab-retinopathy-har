@@ -9,7 +9,7 @@ import gin
 
 def report_of_classification(all_labels, all_preds, all_probs, ds_info, run_paths):
     """Generates and saves evaluation metrics including classification report, confusion matrix, and ROC curve."""
-    class_labels = ds_info.get('class_labels', [0, 1])
+    class_labels = ds_info.get('class_labels', ds_info["class_labels"])
     target_names = [str(label) for label in class_labels]
 
     # Generate classification report as a DataFrame
