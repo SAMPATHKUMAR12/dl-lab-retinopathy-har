@@ -81,8 +81,9 @@ After training is completed, the checkpoints are saved for future evaluation or 
 
 
 # Results (DR)
-- After running the Model evaluation code above,the evaluation results are stored in a [results](./diabetic_retinopathy/results/) folder.
-- We have calculated the following:
+- After running the model evaluation, we achieved a best `test accuracy of 84.47%`. The evaluation results are stored in the [results](./diabetic_retinopathy/results/) folder for further analysis.
+- We have generated the following key performance metrics:
+
    1. Confusion Matrix  
    2. Classification Report and Additional Metrics 
    3. Grad-CAM Image
@@ -141,8 +142,8 @@ After training is completed, the checkpoints are saved for future evaluation or 
 
 
 # Results (HAR)
-- After running the Model evaluation code above,the evaluation results are stored in a [results](./human_activity_recognition/results/) folder.
-- We have calculated the following:
+- After running the model evaluation, we achieved a best `test accuracy of 94%`. The evaluation results are stored in the [results](./human_activity_recognition/results/) folder for further analysis.
+- We have generated the following key performance metrics:
 
    1. Confusion Matrix
    2. Classification Report and Additional Metrics 
