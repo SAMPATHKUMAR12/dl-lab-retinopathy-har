@@ -61,7 +61,7 @@ def load(
             test_dataset_size=get_dataset_size(ds_test),
         )
         ds_info.update(
-            create_ds_info(class_lables=unique_labels, num_classes=len(unique_labels))
+            create_ds_info(class_labels=unique_labels, num_classes=len(unique_labels))
         )
 
         return prepare(ds_train, ds_val, ds_test, ds_info)
