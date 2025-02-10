@@ -6,7 +6,7 @@ import logging
 from input_pipeline.preprocessing import normalize_data
 
 @gin.configurable
-def load(name, raw_data_dir, labels_file_path, window_length, window_shift, train_users, val_users, test_users):
+def load(name, raw_data_dir, labels_file_path, window_length, window_shift, train_users, val_users, test_users, activity_names):
     """
     Load and preprocess the HAPT dataset.
     Args:
@@ -96,21 +96,30 @@ def load(name, raw_data_dir, labels_file_path, window_length, window_shift, trai
         test_dataset = tf.data.Dataset.from_tensor_slices((test_windows, test_window_labels))
 
         # Print statments about datset info
-        print(f"Min label: {test_window_labels.min()}, Max label: {test_window_labels.max()}")
         class_labels = np.unique(test_window_labels)
-        print(class_labels)
         num_classes = len(class_labels)
-        print(num_classes)
-        unique, counts = np.unique(test_window_labels, return_counts=True)
-        print(dict(zip(unique, counts)))
 
         # Dataset information dictionary
         ds_info = create_ds_info(
+            train_window_counts = count_windows_per_class(train_window_labels, "train"),
+            val_window_counts = count_windows_per_class(val_window_labels, "validation"),
+            test_window_counts = count_windows_per_class(test_window_labels, "test"),
             num_classes = num_classes,
+            class_labels = class_labels,
+            activity_names = activity_names,
+            window_length = window_length,
+            window_shift = window_shift,
             input_shape = (window_length, 6),
-            class_labels = class_labels
         )
-        print(ds_info)
+        print("============================================================================================================")
+        print("-")
+        print("-")
+        for key, value in ds_info.items():
+            print(f"{key}: {value}")
+
+        print("-")
+        print("-")
+        print("============================================================================================================")
 
         return prepare(train_dataset, val_dataset, test_dataset, ds_info)
 
@@ -199,3 +208,17 @@ def create_ds_info(**kwargs):
 
 
 
+def count_windows_per_class(dataset_labels, dataset_name):
+    """
+    Counts and prints the number of windows for each class in a given dataset.
+
+    Parameters:
+    dataset_labels (array-like): Labels of the dataset windows.
+    dataset_name (str): Name of the dataset (e.g., 'train', 'validation', 'test').
+
+    Returns:
+    dict: A dictionary with class labels as keys and their corresponding counts as values.
+    """
+    unique_classes, counts = np.unique(dataset_labels, return_counts=True)
+    class_counts = dict(zip(unique_classes, counts))
+    return class_counts

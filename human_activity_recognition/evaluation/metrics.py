@@ -21,30 +21,19 @@ def report_of_classification(all_labels, all_preds, all_probs, ds_info, run_path
     target_names = [str(label) for label in class_labels]
 
     # Generate classification report
+    print(classification_report(all_labels, all_preds, target_names=target_names, zero_division=0))
     report_df = pd.DataFrame(
-        classification_report(all_labels, all_preds, target_names=target_names, output_dict=True)
+        classification_report(all_labels, all_preds, target_names=target_names, output_dict=True, zero_division=0)
     ).transpose()
     report_df.loc["accuracy", ["precision", "recall", "support"]] = pd.NA
     report_df = report_df.round(2)
 
-    # Compute confusion matrix
-    cm = confusion_matrix(all_labels, all_preds)
-
-    if cm.shape == (2, 2):  # Binary classification
-        tn, fp, fn, tp = cm.ravel()
-        sensitivity = tp / (tp + fn) if (tp + fn) > 0 else 0
-        specificity = tn / (tn + fp) if (tn + fp) > 0 else 0
-        balanced_accuracy = (sensitivity + specificity) / 2
-        metrics_df = pd.DataFrame({
-            "Metric": ["Sensitivity", "Specificity", "Balanced Accuracy"],
-            "Value": [sensitivity, specificity, balanced_accuracy]
-        })
-    else:  # Multi-class classification
-        balanced_accuracy = balanced_accuracy_score(all_labels, all_preds)
-        metrics_df = pd.DataFrame({
-            "Metric": ["Balanced Accuracy"],
-            "Value": [balanced_accuracy]
-        })
+    # Compute balanced accuracy
+    balanced_accuracy = balanced_accuracy_score(all_labels, all_preds)
+    metrics_df = pd.DataFrame({
+        "Metric": ["Balanced Accuracy"],
+        "Value": [balanced_accuracy]
+    })
 
     # Save all visualizations
     save_combined_metrics(report_df, metrics_df, run_paths)
@@ -81,7 +70,7 @@ def save_combined_metrics(report_df, metrics_df, run_paths, path_to_save_classif
             cell.set_edgecolor("#555")
 
     # Adjust spacing between subplots
-    plt.subplots_adjust(hspace=0.3)  # Reduced spacing as headings are removed
+    plt.subplots_adjust(hspace=0.3) 
 
     img_path = os.path.join(run_paths['path_model_id'], 'classification_report_with_metrics_no_headings.png')
     plt.savefig(img_path, bbox_inches="tight", dpi=500, facecolor='white')
