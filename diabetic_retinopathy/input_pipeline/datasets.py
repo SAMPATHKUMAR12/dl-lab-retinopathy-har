@@ -47,9 +47,18 @@ def load(
         ds_val = ds_train.take(val_size)
         ds_train = ds_train.skip(val_size)
 
+        # For better output appearance
+        print("------------------------------------------------------------")
+        print("------------------------------------------------------------")
+        print("-")
+        print("-")
+
         # Balance class distribution
         train_class_distribution = get_class_distribution(ds_train)
+        print("Class Distribution Before Balancing:", train_class_distribution)
         ds_train = oversample(ds_train, train_class_distribution)
+        balanced_classes = get_class_distribution(ds_train)
+        print("Class Distribution After Balancing:", balanced_classes)
 
         # Get unique class labels
         unique_labels = get_unique_labels(ds_train)
@@ -134,12 +143,10 @@ def create_tf_dataset(image_dir, labels_df):
     labels = tf.constant(
         labels_df["Retinopathy grade"].apply(lambda x: 0 if x in [0, 1] else 1).values
     )
-
     def load_image_and_label(path, label):
         image = tf.io.read_file(path)
         image = tf.image.decode_png(image, channels=3)
         return image, label
-
     dataset = tf.data.Dataset.from_tensor_slices((image_paths, labels))
     dataset = dataset.map(
         load_image_and_label, num_parallel_calls=tf.data.experimental.AUTOTUNE

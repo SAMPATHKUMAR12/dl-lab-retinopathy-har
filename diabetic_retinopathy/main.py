@@ -48,12 +48,13 @@ def main(argv):
         raise ValueError("Model not found. Please specify a valid model type.")
 
 
-    # model information
-    model_name = model._name
-    model.summary()
-
     # train/evaluation
     if FLAGS.train:
+
+        # model information
+        model_name = model._name
+        model.summary()
+        
         trainer = Trainer(model, model_name, ds_train, ds_val, ds_info, run_paths, wandb_key)
         for _ in trainer.train():
             continue
