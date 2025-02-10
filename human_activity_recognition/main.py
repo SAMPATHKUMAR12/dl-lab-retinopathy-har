@@ -40,10 +40,11 @@ def main(argv):
 
     # model
     model = lstm_model(input_shape=ds_info['input_shape'], n_classes=ds_info['num_classes'])
-    model.summary()
+    
 
     # train or evaluation
     if FLAGS.train:
+        model.summary()
         trainer = Trainer(model, ds_train, ds_val, run_paths, wandb_key)
         for _ in trainer.train():
             continue

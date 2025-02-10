@@ -1,0 +1,88 @@
+2025-02-10 22:02:23.668795: E tensorflow/compiler/xla/stream_executor/cuda/cuda_dnn.cc:9342] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2025-02-10 22:02:23.668860: E tensorflow/compiler/xla/stream_executor/cuda/cuda_fft.cc:609] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2025-02-10 22:02:23.669970: E tensorflow/compiler/xla/stream_executor/cuda/cuda_blas.cc:1518] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+I0210 22:02:27.856149 126421099930176 datasets.py:25] Preparing dataset hapt...
+============================================================================================================
+-
+-
+train_window_counts: {0: 1718, 1: 688, 2: 648, 3: 591, 4: 679, 5: 746, 6: 731, 7: 55, 8: 41, 9: 66, 10: 59, 11: 87, 12: 56}
+val_window_counts: {0: 251, 1: 102, 2: 98, 3: 97, 4: 112, 5: 117, 6: 124, 7: 9, 8: 6, 9: 11, 10: 6, 11: 7, 12: 7}
+test_window_counts: {0: 461, 1: 203, 2: 190, 3: 183, 4: 234, 5: 247, 6: 244, 7: 15, 8: 9, 9: 18, 10: 21, 11: 22, 12: 19}
+num_classes: 13
+class_labels: [ 0  1  2  3  4  5  6  7  8  9 10 11 12]
+activity_names: ['UNLABELLED_DATA', 'WALKING', 'WALKING_UPSTAIRS', 'WALKING_DOWNSTAIRS', 'SITTING', 'STANDING', 'LAYING', 'STAND_TO_SIT', 'SIT_TO_STAND', 'SIT_TO_LIE', 'LIE_TO_SIT', 'STAND_TO_LIE', 'LIE_TO_STAND']
+window_length: 250
+window_shift: 125
+input_shape: (250, 6)
+-
+-
+============================================================================================================
+Model: "custom_lstm_model"
+_________________________________________________________________
+ Layer (type)                Output Shape              Param #   
+=================================================================
+ lstm (LSTM)                 (None, 250, 128)          69120     
+                                                                 
+ batch_normalization (Batch  (None, 250, 128)          512       
+ Normalization)                                                  
+                                                                 
+ dropout (Dropout)           (None, 250, 128)          0         
+                                                                 
+ lstm_1 (LSTM)               (None, 250, 64)           49408     
+                                                                 
+ batch_normalization_1 (Bat  (None, 250, 64)           256       
+ chNormalization)                                                
+                                                                 
+ dropout_1 (Dropout)         (None, 250, 64)           0         
+                                                                 
+ lstm_2 (LSTM)               (None, 32)                12416     
+                                                                 
+ batch_normalization_2 (Bat  (None, 32)                128       
+ chNormalization)                                                
+                                                                 
+ dropout_2 (Dropout)         (None, 32)                0         
+                                                                 
+ dense (Dense)               (None, 64)                2112      
+                                                                 
+ dropout_3 (Dropout)         (None, 64)                0         
+                                                                 
+ dense_1 (Dense)             (None, 13)                845       
+                                                                 
+=================================================================
+Total params: 134797 (526.55 KB)
+Trainable params: 134349 (524.80 KB)
+Non-trainable params: 448 (1.75 KB)
+_________________________________________________________________
+wandb: Using wandb-core as the SDK backend.  Please refer to https://wandb.me/wandb-core for more information.
+wandb: Currently logged in as: dmlsitagi (dmlsitagi-student). Use `wandb login --relogin` to force relogin
+wandb: Appending key for api.wandb.ai to your netrc file: /home/RUS_CIP/st190241/.netrc
+wandb: Tracking run with wandb version 0.19.0
+wandb: Run data is saved locally in /home/RUS_CIP/st190241/dl-lab-24w-team03/human_activity_recognition/wandb/run-20250210_220231-ygp1ladw
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run smart-aardvark-7
+wandb: ⭐️ View project at https://wandb.ai/dmlsitagi-student/hapt-test
+wandb: 🚀 View run at https://wandb.ai/dmlsitagi-student/hapt-test/runs/ygp1ladw
+I0210 22:02:40.996898 126421099930176 train.py:138] Step 100, Loss: 1.714672327041626, Accuracy: 47.021942138671875, Validation Loss: 1.6653088331222534, Validation Accuracy: 60.91954040527344
+I0210 22:02:40.999680 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:02:45.412372 126421099930176 train.py:138] Step 200, Loss: 1.162275791168213, Accuracy: 66.79438018798828, Validation Loss: 1.0663201808929443, Validation Accuracy: 67.52873992919922
+I0210 22:02:45.416374 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:02:48.254705 126421099930176 train.py:138] Step 300, Loss: 1.0598196983337402, Accuracy: 70.38664245605469, Validation Loss: 0.8158647418022156, Validation Accuracy: 75.57471466064453
+I0210 22:02:48.259617 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:02:51.103116 126421099930176 train.py:138] Step 400, Loss: 0.901505708694458, Accuracy: 74.97857666015625, Validation Loss: 0.6610157489776611, Validation Accuracy: 78.44828033447266
+I0210 22:02:51.107963 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:02:53.944197 126421099930176 train.py:138] Step 500, Loss: 0.873657763004303, Accuracy: 75.94380950927734, Validation Loss: 0.6435980200767517, Validation Accuracy: 76.8678207397461
+I0210 22:02:53.949072 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:02:56.813073 126421099930176 train.py:138] Step 600, Loss: 0.7864428758621216, Accuracy: 77.8629150390625, Validation Loss: 0.5396481156349182, Validation Accuracy: 80.89080810546875
+I0210 22:02:56.817021 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:02:59.668980 126421099930176 train.py:138] Step 700, Loss: 0.6858234405517578, Accuracy: 80.23978424072266, Validation Loss: 0.3739236295223236, Validation Accuracy: 85.0574722290039
+I0210 22:02:59.674130 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:03:02.536327 126421099930176 train.py:138] Step 800, Loss: 0.616802453994751, Accuracy: 82.4531478881836, Validation Loss: 0.41103193163871765, Validation Accuracy: 84.91378784179688
+I0210 22:03:02.541060 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:03:05.411504 126421099930176 train.py:138] Step 900, Loss: 0.7059836387634277, Accuracy: 78.43915557861328, Validation Loss: 0.328940749168396, Validation Accuracy: 87.6436767578125
+I0210 22:03:05.416005 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:03:08.268213 126421099930176 train.py:138] Step 1000, Loss: 0.5496591329574585, Accuracy: 84.21278381347656, Validation Loss: 0.39796167612075806, Validation Accuracy: 83.33332824707031
+I0210 22:03:08.272906 126421099930176 train.py:163] Saving checkpoint to /home/RUS_CIP/st190241/dl-lab-24w-team03/experiments/run_2025-02-10T22-02-27-850555/ckpts.
+I0210 22:03:08.325861 126421099930176 train.py:167] Finished training after 1000 steps.
+Initializing from scratch.
+[1;34mwandb[0m: 🚀 View run [33msmart-aardvark-7[0m at: [34mhttps://wandb.ai/dmlsitagi-student/hapt-test/runs/ygp1ladw[0m
+[1;34mwandb[0m: Find logs at: [1;35mwandb/run-20250210_220231-ygp1ladw/logs[0m

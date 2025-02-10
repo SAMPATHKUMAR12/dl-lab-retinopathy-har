@@ -41,7 +41,7 @@ def lstm_model(input_shape, n_classes, dropout_rate):
         # Output layer with n_classes units
         Dense(n_classes)
     ])
-    
+    model._name = 'custom_lstm_model'
     return model
 
 

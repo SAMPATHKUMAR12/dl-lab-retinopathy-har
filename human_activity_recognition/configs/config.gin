@@ -7,6 +7,7 @@ load.window_shift = 125
 load.train_users = (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21)
 load.val_users = (28,29,30,31)
 load.test_users = (22,23,24,25,26,27)
+load.activity_names = ["UNLABELLED_DATA","WALKING", "WALKING_UPSTAIRS", "WALKING_DOWNSTAIRS", "SITTING", "STANDING", "LAYING", "STAND_TO_SIT", "SIT_TO_STAND", "SIT_TO_LIE", "LIE_TO_SIT",  "STAND_TO_LIE",  "LIE_TO_STAND"]
 
 #prepare
 prepare.batch_size = 32

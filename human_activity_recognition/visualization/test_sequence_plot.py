@@ -16,7 +16,6 @@ def plot_sequence(data, labels, activity_names, sequence_length, output_path, co
         sequence_length (int): Total length of the sequence.
     """
     time_steps = np.arange(sequence_length)
-    print(time_steps)
 
     # Split the data into accelerometer and gyroscope signals
     acc_signals = data[:, :3] 
@@ -88,7 +87,6 @@ def visualize_experiment(raw_data_dir, labels_file_path, exp_id, activity_names,
         return
 
     user_id = experiment_labels[0, 1]  # All rows should have the same user ID for the experiment
-    print(user_id)
     acc_file = os.path.join(raw_data_dir, f"acc_exp{exp_id:02d}_user{user_id:02d}.txt")
     gyro_file = os.path.join(raw_data_dir, f"gyro_exp{exp_id:02d}_user{user_id:02d}.txt")
 

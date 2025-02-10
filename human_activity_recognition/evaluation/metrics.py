@@ -21,8 +21,9 @@ def report_of_classification(all_labels, all_preds, all_probs, ds_info, run_path
     target_names = [str(label) for label in class_labels]
 
     # Generate classification report
+    print(classification_report(all_labels, all_preds, target_names=target_names, zero_division=0))
     report_df = pd.DataFrame(
-        classification_report(all_labels, all_preds, target_names=target_names, output_dict=True)
+        classification_report(all_labels, all_preds, target_names=target_names, output_dict=True, zero_division=0)
     ).transpose()
     report_df.loc["accuracy", ["precision", "recall", "support"]] = pd.NA
     report_df = report_df.round(2)
