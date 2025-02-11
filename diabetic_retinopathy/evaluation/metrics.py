@@ -113,6 +113,14 @@ def save_confusion_matrix(all_labels, all_preds, target_names, run_paths, path_t
     plt.xlabel('Predicted Labels')
     plt.ylabel('True Labels')
     plt.title('Confusion Matrix')
+    # Add legend manually
+    legend_labels = ['0-NRDR', '1-RDR']
+    handles = [plt.Line2D([0], [0], color='white', marker='s', markersize=5, label=label) for label in legend_labels]  # Reduce markersize
+
+    plt.legend(handles=handles, loc='upper right', facecolor='#fffacd',  # Set background color
+    edgecolor='black', fontsize=8, title_fontsize=9)  # Reduce font sizes
+
+
     plt.savefig(os.path.join(run_paths['path_model_id'], 'confusion_matrix.png'), bbox_inches="tight", dpi=300)
     # Save the confusion matrix to results folder
     plt.savefig(path_to_save_confusion_matrix, bbox_inches="tight", dpi=300)    
