@@ -207,7 +207,7 @@ def get_unique_labels(dataset):
     """
     all_labels = dataset.map(lambda _, label: label)
     unique_labels = tf.unique(tf.stack(list(all_labels.as_numpy_iterator()))).y
-    return unique_labels.numpy().tolist()
+    return sorted(unique_labels.numpy().tolist())
 
 
 def get_class_distribution(dataset):
