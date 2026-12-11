@@ -12,9 +12,9 @@ Two end-to-end deep learning projects built in the **Deep Learning Lab at the Un
 > Team project by **Sampathkumar Itagi** and **Sowmya Krishna**.
 
 <p align="center">
-  <img src="diabetic_retinopathy/results/grad_cam.png" width="420" alt="Grad-CAM heatmap on a retinal fundus image">
+  <img src="diabetic_retinopathy/results/grad_cam_image.jpg" width="420" alt="Grad-CAM heatmap on a retinal fundus image">
   &nbsp;&nbsp;
-  <img src="human_activity_recognition/results/sequence_plot.png" width="420" alt="Predicted vs. true activity sequence">
+  <img src="human_activity_recognition/results/sequence_plot.jpg" width="420" alt="Predicted vs. true activity sequence">
 </p>
 <p align="center"><em>Left: Grad-CAM shows where the DR model looks. Right: LSTM activity predictions compared with the true labels over time.</em></p>
 
@@ -113,10 +113,14 @@ sbatch batch.sh --train=False --checkpoint=<path/to/checkpoint_dir>
 **Grad-CAM:** the regions of the fundus image the model focuses on when it makes a prediction:
 
 <p align="center">
-  <img src="diabetic_retinopathy/results/grad_cam.png" width="600" alt="Grad-CAM visualization">
+  <img src="diabetic_retinopathy/results/grad_cam_image.jpg" width="600" alt="Grad-CAM visualization">
 </p>
 
-The full classification report and other metrics are in [`diabetic_retinopathy/results/`](diabetic_retinopathy/results/).
+**Classification report:**
+
+<p align="center">
+  <img src="diabetic_retinopathy/results/classification_report.png" width="500" alt="DR classification report">
+</p>
 
 ---
 
@@ -154,11 +158,15 @@ sbatch batch.sh --train=False --checkpoint=<path/to/checkpoint_dir>
   </tr>
   <tr>
     <td><img src="human_activity_recognition/results/confusion_matrix.png" width="400" alt="HAR confusion matrix"></td>
-    <td><img src="human_activity_recognition/results/sequence_plot.png" width="400" alt="HAR sequence plot"></td>
+    <td><img src="human_activity_recognition/results/sequence_plot.jpg" width="400" alt="HAR sequence plot"></td>
   </tr>
 </table>
 
-The full classification report and other metrics are in [`human_activity_recognition/results/`](human_activity_recognition/results/).
+**Classification report:**
+
+<p align="center">
+  <img src="human_activity_recognition/results/classification_report.png" width="500" alt="HAR classification report">
+</p>
 
 ---
 
